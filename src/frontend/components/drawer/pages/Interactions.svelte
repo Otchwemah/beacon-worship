@@ -10,6 +10,7 @@
     import InputRow from "../../input/InputRow.svelte"
     import HiddenInput from "../../inputs/HiddenInput.svelte"
     import MaterialButton from "../../inputs/MaterialButton.svelte"
+    import Center from "../../system/Center.svelte"
     import SelectElem from "../../system/SelectElem.svelte"
     import { formatTimeInteraction, getInteraction, initConnection, startInteraction, stopInteraction } from "./interactions"
     import MaterialToggleSwitch from "../../inputs/MaterialToggleSwitch.svelte"
@@ -35,6 +36,8 @@
     $: openedId = $openedInteractionId
 
     $: openedInteraction = $interactions[openedId] || null
+
+    $: interactionList = sortByName(keysToID($interactions))
 
     function updateInteractionName(id: string, value: string) {
         if (!value) return
@@ -448,23 +451,31 @@
     {/if}
 {:else}
     <div class="interactions">
-        {#each sortByName(keysToID($interactions)) as interaction}
-            <SelectElem id="interaction" data={{ id: interaction.id }}>
-                <div
-                    class="interaction context #interaction"
-                    class:active={$activeInteractions.includes(interaction.id)}
-                    on:click={(e) => {
-                        if (e.target?.closest?.(".edit")) return
-                        openedInteractionId.set(interaction.id)
-                    }}
-                    role="none"
-                >
-                    <p style={interaction.name ? "" : "font-style: italic;opacity: 0.7;"}>
-                        <HiddenInput value={interaction.name} id="interaction_{interaction.id}" on:edit={(e) => updateInteractionName(interaction.id, e.detail.value)} />
-                    </p>
-                </div>
-            </SelectElem>
-        {/each}
+        {#if interactionList.length}
+            {#each interactionList as interaction}
+                <SelectElem id="interaction" data={{ id: interaction.id }}>
+                    <div
+                        class="interaction context #interaction"
+                        class:active={$activeInteractions.includes(interaction.id)}
+                        on:click={(e) => {
+                            if (e.target?.closest?.(".edit")) return
+                            openedInteractionId.set(interaction.id)
+                        }}
+                        role="none"
+                    >
+                        <p style={interaction.name ? "" : "font-style: italic;opacity: 0.7;"}>
+                            <HiddenInput value={interaction.name} id="interaction_{interaction.id}" on:edit={(e) => updateInteractionName(interaction.id, e.detail.value)} />
+                        </p>
+                    </div>
+                </SelectElem>
+            {/each}
+        {:else}
+            <Center size={1.1} faded>
+                <Icon id="interactions" size={2} />
+                <p style="margin-top: 10px;"><T id="empty.interactions" /></p>
+                <p class="sub"><T id="empty.interactions_hint" /></p>
+            </Center>
+        {/if}
     </div>
 
     <FloatingInputs onlyOne>
@@ -488,6 +499,15 @@
         overflow: auto;
 
         padding-bottom: 60px;
+    }
+
+    .sub {
+        font-size: 0.85em;
+        opacity: 0.8;
+        max-width: 420px;
+        white-space: normal;
+        line-height: 1.5;
+        padding: 0 20px;
     }
 
     .interaction {

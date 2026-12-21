@@ -331,7 +331,9 @@
         "media_files_hint": "Click \"Add folder\" to browse media on your computer.",
         "audio_files": "No audio files",
         "audio_files_hint": "Click \"Add folder\" to browse audio on your computer.",
-        "favourites": "No favourites yet"
+        "favourites": "No favourites yet",
+        "interactions": "No interactions yet",
+        "interactions_hint": "Create one to let your audience join from their phones."
     },
     "remote": {
         "projects": "Projects",
