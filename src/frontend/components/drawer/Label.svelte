@@ -1,7 +1,7 @@
 <script lang="ts">
     import { effects, fullColors, overlays, playerVideos, scenes, templates } from "../../stores"
     import { getAccess } from "../../utils/profile"
-    import { getContrast } from "../helpers/color"
+    import { getReadableTextColor } from "../helpers/color"
     import Icon from "../helpers/Icon.svelte"
     import T from "../helpers/T.svelte"
     import HiddenInput from "../inputs/HiddenInput.svelte"
@@ -57,7 +57,7 @@
     let editActive = false
 </script>
 
-<div class="label" class:alignRight={icon} class:padding={!renameId} data-title={title} class:list={mode !== "grid"} style={$fullColors ? `background-color: ${color};color: ${getContrast(color || "")};` : mode !== "list" ? `border-bottom: 2px solid ${color};` : ""}>
+<div class="label" class:alignRight={icon} class:padding={!renameId} data-title={title} class:list={mode !== "grid"} style={$fullColors ? `background-color: ${color};color: ${color ? getReadableTextColor(color) : "var(--text)"};` : mode !== "list" ? `border-bottom: 2px solid ${color};` : ""}>
     {#if icon}
         <Icon id={icon} class="icon" style={icon === "protected" ? "opacity: 0.6;" : ""} size={icon === "protected" ? 0.6 : 1} {white} />
     {/if}
