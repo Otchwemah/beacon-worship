@@ -45,8 +45,6 @@ export class ChatAction {
     static handle(action: FreeShowAction | undefined) {
         if (!action) return
 
-        console.log("Chat action:", action)
-
         // Create "Generated" category
 
         const formattedItems = this.formatItems(action.data?.items)

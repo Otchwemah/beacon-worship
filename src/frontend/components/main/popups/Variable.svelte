@@ -119,7 +119,6 @@
     const maxAbsolute = 10000000
     const minDefault = 0
     const maxDefault = 1000
-    $: console.log(currentVariable.minValue)
     $: min = Number(currentVariable.minValue ?? minDefault)
     $: max = Number(currentVariable.maxValue ?? maxDefault)
 

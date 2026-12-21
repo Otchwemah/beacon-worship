@@ -68,7 +68,6 @@
 
         fileOver = false
         hover = false
-        console.log($selected.id, "=>", id)
 
         if (validateDrop(id, $selected.id, true)) ondrop(e, id)
     }

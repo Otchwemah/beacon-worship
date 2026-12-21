@@ -64,7 +64,7 @@ async function processLTCFrame(buffer: Buffer) {
         source.connect(ctx.destination)
         source.start()
     } catch (err) {
-        console.log("Could not create audio frame:", err)
+        console.warn("Could not create audio frame:", err)
     }
 }
 

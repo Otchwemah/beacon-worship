@@ -156,9 +156,7 @@
         audioMuted = false
 
         if (audioContext?.state === "suspended") {
-            audioContext.resume().then(() => {
-                console.log("AudioContext resumed after user interaction")
-            })
+            audioContext.resume().then(() => {})
             return
         }
 

@@ -158,7 +158,6 @@
             let item = $stageShows[stageId]?.items?.[itemId] || {}
             let style = item.style
             // if (Array.isArray(style)) style = style[0]
-            console.log(style)
             let previousItemValue = Number(getStyles(style, true)?.[key] || "0")
             let newValue = previousItemValue + value + "px"
 

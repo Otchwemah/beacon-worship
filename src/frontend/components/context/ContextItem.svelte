@@ -204,7 +204,6 @@
                 let slideId = ref[$activeEdit.slide || 0]?.id
                 let item = $showsCache[$activeShow.id].slides?.[slideId]?.items?.[$activeEdit.items[0]] || {}
                 enabled = item.actions?.transition
-                console.log(item)
                 // console.log($activeShow, $activeEdit)
 
                 // $showsCache[$activeShow.id].slides?.[$activeEdit.]?.

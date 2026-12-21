@@ -44,16 +44,12 @@ export class ShowTimeline {
         ShowTimeline.showRef = { id: currentShow.id, layoutId: activeLayout }
         ShowTimeline.recordingActive = true
 
-        console.log("Started recording timeline actions")
-
         ShowTimeline.outputListener(callback)
     }
 
     static stopRecording() {
         ShowTimeline.showRef = null
         ShowTimeline.recordingActive = false
-
-        console.log("Stopped recording timeline actions")
 
         ShowTimeline.clearOutputListener()
     }

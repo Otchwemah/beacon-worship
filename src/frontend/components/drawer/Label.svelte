@@ -51,7 +51,7 @@
         let elemId: string = idSplit[1]
 
         if (nameCategories[id]) nameCategories[id]({ name: e.detail.value, id: elemId })
-        else console.log("Trying to rename unadded type: " + id)
+        else console.warn("Trying to rename unadded type: " + id)
     }
 
     let editActive = false

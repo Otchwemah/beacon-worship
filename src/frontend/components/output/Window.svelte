@@ -45,7 +45,6 @@
     let dispatch = createEventDispatcher()
     function loaded() {
         // WIP not working!!!
-        console.log("window loaded")
         if (!videoElem) return
 
         videoElem.play()

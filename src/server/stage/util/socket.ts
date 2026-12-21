@@ -15,7 +15,7 @@ export function initSocket() {
     socket.on("STAGE", (msg) => {
         let key = msg.channel as ReceiverKey
         if (!receiver[key]) {
-            if (!requestChannels.find((a) => msg.channel.includes(a))) console.log("Unhandled message:", msg)
+            if (!requestChannels.find((a) => msg.channel.includes(a))) console.warn("Unhandled message:", msg)
             return
         }
 

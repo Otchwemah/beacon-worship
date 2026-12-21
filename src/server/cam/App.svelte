@@ -83,8 +83,6 @@
         context.width = canvas.width
         context.height = canvas.height
 
-        console.log("Camera setup done")
-
         setInterval(function () {
             viewVideo(video, context)
         }, 5)
@@ -95,9 +93,6 @@
         // video = document.getElementById('video');
 
         // Request the front-facing camera of the device
-        console.log(constraints)
-
-        console.log(navigator, navigator.mediaDevices)
 
         const stream = await navigator.mediaDevices.getUserMedia({
             audio: false,

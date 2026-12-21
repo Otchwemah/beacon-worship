@@ -66,7 +66,6 @@
 
 <MaterialColorInput label="" value="" on:change={changeColor} alwaysVisible editMode />
 
-<span style="font-size: 0;position: absolute;">{console.log(clipboardColors)}</span>
 {#if clipboardColors.length}
     <MaterialButton variant="outlined" icon="paste" style="margin-top: 10px;" on:click={addClipboardColors}>
         <T id="actions.paste" />

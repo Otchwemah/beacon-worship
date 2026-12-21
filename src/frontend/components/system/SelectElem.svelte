@@ -49,7 +49,7 @@
         triggerTimeout = setTimeout(() => {
             triggerTimeout = null
             if (!dragover) return
-            if (!triggerHoverActions[id]) return console.log("MISSING HOVER TRIGGER:", id)
+            if (!triggerHoverActions[id]) return console.warn("MISSING HOVER TRIGGER:", id)
 
             triggerHoverActions[id]()
         }, TRIGGER_TIMEOUT)

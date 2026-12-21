@@ -121,8 +121,6 @@
     let currentVerse = ""
 
     function openScripture(id: string, collection: string = "") {
-        console.log(id)
-
         openedScripture.set(id)
         collectionId.set(collection)
         // reset browsing state when switching between bibles (API/local)

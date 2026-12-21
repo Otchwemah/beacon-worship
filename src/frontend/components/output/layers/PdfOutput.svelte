@@ -10,7 +10,6 @@
     export let transition: Transition
 
     $: path = slide.id
-    $: console.log(currentStyle)
 
     GlobalWorkerOptions.workerSrc = "./assets/pdf.worker.min.mjs"
 

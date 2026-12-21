@@ -45,7 +45,6 @@ export class SocketHelper {
             this.socket = new WebSocket(SOCKET_URL)
 
             this.socket.onmessage = (e) => {
-                console.log("[Socket] Message received:", e.data)
                 if (!isValidJSON(e.data)) return
 
                 const payload: SocketPayloadInterface = JSON.parse(e.data)
@@ -135,7 +134,6 @@ export class SocketHelper {
             displayName: this.connection.displayName
         }
 
-        console.log("[Socket] Sending message:", topic)
         requestMain(Main.SEND_SOCKET_MESSAGE, messageData).catch((err) => {
             console.error("[Socket] Error sending message:", err)
         })
@@ -189,7 +187,6 @@ export class SocketHelper {
                 const topic = content.topic
                 if (topic) {
                     const topicHandler = this.actionHandlers.find((handler) => handler.id === topic)
-                    console.log("[Socket] Handling topic message:", topic, topicHandler ? "found handler" : "no handler")
                     if (topicHandler) {
                         const handlerData = { ...content, displayName: payload.data.displayName }
                         topicHandler.handleMessage(handlerData)

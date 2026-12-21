@@ -313,7 +313,6 @@ export class PowerPointPackage {
     getSlides() {
         const presentation = this.getPresentation()
         if (!presentation) return []
-        console.log("Presentation:", presentation)
 
         const slides: NonNullable<ReturnType<PowerPointPackage["getSlide"]>>[] = []
 

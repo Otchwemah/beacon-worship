@@ -61,7 +61,6 @@
         })
 
         translatedLangs = [...new Set(translatedLangs)]
-        console.log(translatedLangs)
     })
 </script>
 

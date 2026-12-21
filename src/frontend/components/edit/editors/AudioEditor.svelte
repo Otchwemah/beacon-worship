@@ -34,7 +34,6 @@
 
     $: startPercentage = duration && end ? start / duration : 0
     $: endPercentage = 1 - (duration && end ? end / duration : 1)
-    $: console.log(startPercentage, endPercentage)
 </script>
 
 <div class="center">

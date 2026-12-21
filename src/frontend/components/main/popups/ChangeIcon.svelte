@@ -27,7 +27,7 @@
 
     function click(icon: string, path = "") {
         if ($selected.id && names[$selected.id]) names[$selected.id](icon, path)
-        else console.log("change icon " + $selected.id)
+        else console.warn("change icon " + $selected.id)
 
         activePopup.set(null)
     }

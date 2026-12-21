@@ -9,8 +9,6 @@ import { getItemText } from "../helpers/textStyle"
 import { activeTimers, output, outputSlideCache, showsCache, timers, variables } from "./stores"
 
 export function getSlideTextItems(stageLayout: StageLayout, item: StageItem, _updater: any = null) {
-    console.log(stageLayout)
-
     const slideOffset = Number(item.slideOffset || 0)
     const currentOutput = get(output)
     const currentSlide = currentOutput?.out?.slide || (slideOffset !== 0 ? get(outputSlideCache)[currentOutput?.id || ""] || null : null)

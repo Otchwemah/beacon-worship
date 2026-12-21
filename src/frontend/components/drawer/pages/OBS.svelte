@@ -10,7 +10,6 @@
     import Center from "../../system/Center.svelte"
 
     export let searchValue: string
-    console.log(searchValue)
 
     let connected = false
     let scenes: string[] = []

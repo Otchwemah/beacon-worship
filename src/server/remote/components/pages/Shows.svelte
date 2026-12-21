@@ -144,7 +144,7 @@
         try {
             _set("quickPlay", localStorage.getItem("quickPlay") === "true")
         } catch (err) {
-            console.log("Unable to use LocalStorage!")
+            console.warn("Unable to use LocalStorage!")
         }
 
         loadingStarted = true

@@ -32,7 +32,7 @@
 
         let elem = document.querySelector(query)
         if (!elem) {
-            console.log("Could not find element for step", stepIndex)
+            console.warn("Could not find element for step", stepIndex)
             stepIndex++
             return
         }

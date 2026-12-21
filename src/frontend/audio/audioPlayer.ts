@@ -632,7 +632,7 @@ export class AudioPlayer {
                     resolve(audioOutputs)
                 })
                 .catch((err) => {
-                    console.log(`${err.name}: ${err.message}`)
+                    console.warn(`${err.name}: ${err.message}`)
                     resolve([])
                 })
         })

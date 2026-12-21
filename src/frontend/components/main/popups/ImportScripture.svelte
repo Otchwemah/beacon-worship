@@ -103,7 +103,6 @@
     async function getLocalBibles() {
         localBibles = (await requestMain(Main.READ_BIBLES_FOLDER)) || []
         const existingBibles = Object.values($scriptures).map((a) => a.name.replace(/\.fsb$/i, ""))
-        console.log(localBibles, existingBibles, $scriptures)
         // remove already existing
         localBibles = localBibles.filter((a) => !existingBibles.includes(a.name))
     }

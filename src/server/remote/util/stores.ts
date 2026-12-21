@@ -200,7 +200,7 @@ export function _get<ID extends StoreId>(id: ID) {
 }
 
 export function _set<ID extends StoreId, V extends Inferred<Stores[ID]>>(id: ID, value: V) {
-    if (!_[id]) return console.log("Invalid store ID")
+    if (!_[id]) return console.warn("Invalid store ID")
     // @ts-ignore
     _[id].set(value)
 }
@@ -213,7 +213,7 @@ type UpdateValue<ID extends StoreId, K> = K extends [string, string] ? DeepNeste
  * @param value any
  */
 export function _update<ID extends StoreId, K extends UpdateKey<ID>>(id: ID, key: K, value: UpdateValue<ID, K>) {
-    if (!_[id]) return console.log("Invalid store ID")
+    if (!_[id]) return console.warn("Invalid store ID")
 
     _[id].update((a: any) => __update(a, key as any, value))
 }

@@ -17,7 +17,6 @@
     import MaterialDropdown from "../../inputs/MaterialDropdown.svelte"
 
     export let searchValue: string
-    console.log(searchValue)
 
     function createNew() {
         const id = uid()

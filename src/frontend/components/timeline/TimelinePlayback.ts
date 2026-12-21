@@ -371,7 +371,7 @@ export class TimelinePlayback {
             const triggerId = `${action.data.id}-${action.data.index}-${action.data.line || 0}`
             this.lastSlideTrigger = triggerId
         } else {
-            console.log("Unknown Timeline Action:", action)
+            console.warn("Unknown Timeline Action:", action)
         }
     }
 

@@ -66,7 +66,6 @@ const playNextBuffer = () => {
 
     // const offset = Math.max(0, shouldBeTime - audioContext!.currentTime)
     // console.log("OFFSET", bufferQueue.length, offset)
-    console.log(bufferQueue.length)
 
     const audioBuffer = audioContext.createBuffer(channels.length, channels[0].length, sampleRate)
     for (let i = 0; i < channels.length; i++) {

@@ -179,7 +179,6 @@
     let hoverFrequency = 0
     let draggedBandX = 0
     let draggedBandFrequency = 0
-    console.log(draggedBandX, draggedBandFrequency)
 
     // Define unique colors for each band
     const bandColors = [

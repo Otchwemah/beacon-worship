@@ -468,7 +468,6 @@
 
     function updateValue(e: any) {
         let input = e.detail
-        console.log("BOX INPUT:", input)
 
         const sel = window.getSelection()
         const anchorNode = sel?.anchorNode

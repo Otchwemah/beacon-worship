@@ -18,7 +18,6 @@ export async function exportProjectAsData(project: Project, projectId: string): 
     const cachedShows = get(showsCache)
     const cachedOverlays = get(overlays)
 
-    console.log("Compressing project:", projectId)
     const projectLink: ProjectLink = {
         // id: projectId,
         name: project.name,

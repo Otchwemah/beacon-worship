@@ -119,8 +119,6 @@
             a[type] = styles
             return a
         })
-
-        console.log("COPIED STYLE", $copyPasteEdit)
     }
 
     function clearClipboard() {

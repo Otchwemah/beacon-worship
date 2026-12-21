@@ -104,12 +104,9 @@
         const pingbackUrl = $media[path]?.pingbackUrl
         if (!pingbackUrl) return
 
-        console.log(`[Provider] Sending pingback after 30s playback:`, { url: pingbackUrl, method: "GET", path: path })
-        fetch(pingbackUrl, { method: "GET", mode: "no-cors" })
-            .then(() => console.log(`[Provider] Pingback sent successfully to: ${pingbackUrl}`))
-            .catch((error) => {
-                console.error(`[Provider] Pingback failed:`, error)
-            })
+        fetch(pingbackUrl, { method: "GET", mode: "no-cors" }).catch((error) => {
+            console.error(`[Provider] Pingback failed:`, error)
+        })
     }
 
     onDestroy(() => {
