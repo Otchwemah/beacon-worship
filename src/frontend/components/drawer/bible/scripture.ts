@@ -24,6 +24,7 @@ import { getMediaStyle } from "../../helpers/media"
 import { getAllNormalOutputs, getFirstActiveOutput, setOutput } from "../../helpers/output"
 import { checkName } from "../../helpers/show"
 import { prepareLiveOverride } from "../../output/liveOverride"
+import { markJesusFallback } from "./redLetter"
 
 const SCRIPTURE_API_URL = "https://api.churchapps.org/content/bibles"
 
@@ -942,6 +943,8 @@ export async function getScriptureSlidesNew(data: any, onlyOne = false, disableR
 
                     // custom Jesus red to JSON format: !{}!
                     text = markJesusWords(text)
+                    // fallback for versions without red-letter marks: built-in sayings-of-Jesus ranges
+                    if (get(scriptureSettings).redJesus) text = markJesusFallback(text, bible.bookId, chapterNumber, getVerseIdParts(v).id)
 
                     if (verseNumbers) {
                         const { id, subverse, endNumber } = getVerseIdParts(v)
@@ -1260,6 +1263,8 @@ export function getScriptureSlides({ biblesContent, selectedChapters, selectedVe
 
             // custom Jesus red to JSON format: !{}!
             text = markJesusWords(text)
+            // fallback for versions without red-letter marks: built-in sayings-of-Jesus ranges
+            if (get(scriptureSettings).redJesus) text = markJesusFallback(text, bible.bookId, v.chapterNumber, getVerseIdParts(v.verseId).id)
 
             // highlight Jesus text
             const textArray: any[] = []
@@ -1759,6 +1764,8 @@ export function formatBibleText(text: string | undefined, redJesus = false) {
     if (!text) return ""
     text = sanitizeVerseText(text)
     if (redJesus) text = text.replace(/!\{(.*?)\}!/g, '<span class="wj">$1</span>')
+    // never leak the custom markers into output when red-letter is off
+    else text = text.replace(/!\{(.*?)\}!/g, "$1")
     // stripMarkdown pairs straight quotes, keep it away from the ones around attribute values
     text = tokenizeHtml(text)
         .map((token) => (token.type === "tag" ? token.value : stripMarkdown(token.value)))

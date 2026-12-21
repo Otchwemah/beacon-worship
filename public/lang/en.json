@@ -1639,6 +1639,8 @@
         "first_slide_reference": "Reference on first slide",
         "reference_at_bottom": "Move to bottom",
         "red_jesus": "Jesus words in red",
+        "red_jesus_hint_text": "Highlighting follows this version's own red-letter marks.",
+        "red_jesus_hint_builtin": "This version has no red-letter data — highlighting uses the built-in sayings-of-Jesus ranges.",
         "show_all": "Show all",
         "search": "Search in the Bible",
         "reference_placeholder": "Book chapter:verse — e.g. John 3:16",

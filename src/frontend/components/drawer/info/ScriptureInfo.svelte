@@ -22,7 +22,7 @@
     import Media from "../../output/layers/Media.svelte"
     import Textbox from "../../slide/Textbox.svelte"
     import Zoomed from "../../slide/Zoomed.svelte"
-    import { createScriptureShow, getActiveScripturesContent, getMergedAttribution, getScriptureSlidesNew, textKeys, useOldScriptureSystem } from "../bible/scripture"
+    import { createScriptureShow, getActiveScripturesContent, getMergedAttribution, getScriptureSlidesNew, outputIsScripture, playScripture, textKeys, useOldScriptureSystem } from "../bible/scripture"
 
     export let optionsOpen: boolean
 
@@ -83,6 +83,9 @@
 
         if (id === "splitLongVerses") longVersesMenuOpened = value
         else if (id === "showVerse" || id === "showVersion") referenceMenuOpened = showVersion || $scriptureSettings.showVerse ? (value ? true : referenceMenuOpened) : false
+
+        // live highlighting: refresh the scripture currently on the projector
+        if (id === "redJesus" && outputIsScripture()) playScripture()
     }
 
     // custom text
@@ -238,10 +241,11 @@
                 </svelte:fragment>
             </InputRow>
 
-            <!-- Red Jesus -->
-            {#if $scriptureSettings.redJesus || containsJesusWords}
-                <MaterialToggleSwitch label="scripture.red_jesus" style="width: 100%;" checked={$scriptureSettings.redJesus} defaultValue={false} on:change={(e) => update("redJesus", e.detail)} />
-                <!-- DEPRECATED -->
+            <!-- Red Jesus: works from the version's own red-letter data, or the built-in sayings-of-Jesus ranges -->
+            <MaterialToggleSwitch label="scripture.red_jesus" style="width: 100%;" checked={$scriptureSettings.redJesus} defaultValue={false} on:change={(e) => update("redJesus", e.detail)} />
+            {#if $scriptureSettings.redJesus}
+                <p class="setting-hint"><T id={containsJesusWords ? "scripture.red_jesus_hint_text" : "scripture.red_jesus_hint_builtin"} /></p>
+                <!-- color used for the red runs (jesusColor) -->
                 <MaterialColorInput label="edit.color" value={$scriptureSettings.jesusColor || "#FF4136"} defaultValue="#FF4136" on:change={(e) => update("jesusColor", e.detail)} />
             {/if}
 
@@ -325,5 +329,13 @@
         font-size: 28px;
         font-style: italic;
         opacity: 0.7;
+    }
+
+    .setting-hint {
+        margin: -4px 0 8px;
+        font-size: 0.75rem;
+        line-height: 1.35;
+        opacity: 0.65;
+        white-space: normal;
     }
 </style>
