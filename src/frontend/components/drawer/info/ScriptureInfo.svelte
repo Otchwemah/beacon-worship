@@ -331,11 +331,12 @@
         opacity: 0.7;
     }
 
+    /* same metrics as .setting-hint in settings/tabs/General.svelte */
     .setting-hint {
         margin: -4px 0 8px;
-        font-size: 0.8rem;
-        line-height: 1.35;
-        opacity: 0.65;
+        font-size: 0.8em;
+        line-height: 1.45;
+        opacity: 0.6;
         white-space: normal;
     }
 </style>
