@@ -1,4 +1,3 @@
-import { getDocument, GlobalWorkerOptions } from "pdfjs-dist"
 import { get } from "svelte/store"
 import { STAGE } from "../../../types/Channels"
 import type { History } from "../../../types/History"
@@ -180,7 +179,8 @@ export async function startProjectItemByName(name: string) {
 
         setOutput("background", out)
     } else if (item.type === "pdf") {
-        // get PDF data
+        // get PDF data (pdfjs-dist loaded on demand — it needs browser globals & is large)
+        const { getDocument, GlobalWorkerOptions } = await import("pdfjs-dist")
         GlobalWorkerOptions.workerSrc = "./assets/pdf.worker.min.mjs"
         const loadingTask = getDocument(encodeFilePath(item.id))
         const pdfDoc = await loadingTask.promise
@@ -1096,6 +1096,7 @@ export async function getPDFThumbnails({ path, data }: API_media) {
     const renderPhasePercent = 80
     const totalPercent = 100
 
+    const { getDocument, GlobalWorkerOptions } = await import("pdfjs-dist")
     GlobalWorkerOptions.workerSrc = "./assets/pdf.worker.min.mjs"
     const loadingTask = getDocument(encodeFilePath(path))
     const pdfDoc = await loadingTask.promise

@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url"
+import { svelte, vitePreprocess } from "@sveltejs/vite-plugin-svelte"
 import { defineConfig } from "vitest/config"
 
 // Unit tests live alongside source as *.test.ts under src/.
@@ -6,8 +7,14 @@ import { defineConfig } from "vitest/config"
 // This config sits in config/testing/, so point the root back at the project root.
 export default defineConfig({
     root: fileURLToPath(new URL("../../", import.meta.url)),
+    plugins: [
+        // Compile .svelte imports — some unit tests transitively reach components
+        // (e.g. hymnFirstSlide -> popup -> AiChat.svelte), which failed to parse as JS.
+        svelte({ preprocess: vitePreprocess() })
+    ],
     test: {
         include: ["src/**/*.test.ts"],
-        environment: "node"
+        environment: "node",
+        setupFiles: ["config/testing/vitest.setup.ts"]
     }
 })

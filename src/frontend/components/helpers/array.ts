@@ -1,4 +1,4 @@
-import { translateText } from "../../utils/language"
+import { translateText } from "../../utils/translate"
 
 // check if array has any data
 export function arrayHasData<T>(array: T, data: any): boolean {

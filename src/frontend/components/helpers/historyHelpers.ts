@@ -3,7 +3,7 @@ import { uid } from "uid"
 import { REMOTE } from "../../../types/Channels"
 import { ShowObj } from "../../classes/Show"
 import { actions, activeDrawerTab, activeEdit, activeProject, activeRename, activeShow, activeStage, activeTagFilter, audioPlaylists, currentOutputSettings, dictionary, drawerTabsData, editingProjectTemplate, effects, events, focusMode, folders, globalTags, groups, interactions, notFound, openedFolders, overlays, playerVideos, profiles, projects, projectTemplates, projectView, scenes, shows, showsCache, special, stageShows, styles, theme, themes } from "../../stores"
-import { translateText } from "../../utils/language"
+import { translateText } from "../../utils/translate"
 import { updateThemeValues } from "../../utils/updateSettings"
 import { EMPTY_CATEGORY, EMPTY_EFFECT, EMPTY_EVENT, EMPTY_LAYOUT, EMPTY_PLAYER_VIDEO, EMPTY_PROJECT, EMPTY_PROJECT_FOLDER, EMPTY_SCENE, EMPTY_SECTION, EMPTY_SLIDE, EMPTY_STAGE, EMPTY_TAG } from "../../values/empty"
 import { getWeekNumber } from "../drawer/calendar/calendar"
@@ -672,10 +672,31 @@ function getNextWeekdayDate(currentDate: Date, targetWeekday: number): Date {
     return result
 }
 
+// Titles are getters: translateText must NOT run at module-eval time —
+// the import cycle (language -> IPC/main -> responsesMain -> ... -> here)
+// can leave it undefined during initialization.
 export const projectReplacers = [
-    { id: "DD", title: translateText("calendar.day"), value: (date) => addZero(date.getDate()) },
-    { id: "MM", title: translateText("calendar.month"), value: (date) => addZero(date.getMonth() + 1) },
-    { id: "YY", title: translateText("calendar.year"), value: (date) => date.getFullYear().toString().slice(-2) },
+    {
+        id: "DD",
+        get title() {
+            return translateText("calendar.day")
+        },
+        value: (date) => addZero(date.getDate())
+    },
+    {
+        id: "MM",
+        get title() {
+            return translateText("calendar.month")
+        },
+        value: (date) => addZero(date.getMonth() + 1)
+    },
+    {
+        id: "YY",
+        get title() {
+            return translateText("calendar.year")
+        },
+        value: (date) => date.getFullYear().toString().slice(-2)
+    },
     { id: "YYYY", title: "Full year", value: (date) => date.getFullYear() },
     { id: "hh", title: "Hours", value: (date) => date.getHours() },
     { id: "mm", title: "Minutes", value: (date) => date.getMinutes() },

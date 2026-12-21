@@ -1,6 +1,5 @@
 import type { ExifData } from "exif"
 import type { ICommonTagsResult } from "music-metadata/lib/type"
-import { getDocument, GlobalWorkerOptions } from "pdfjs-dist"
 import { get } from "svelte/store"
 import { OUTPUT } from "../../../types/Channels"
 import { Main } from "../../../types/IPC/Main"
@@ -243,6 +242,8 @@ export function checkActionTrigger(layoutData: SlideData, slideIndex = 0) {
 export async function playPdf(data: OutSlide | null, next: boolean, loop = false) {
     if (!data?.id || data?.type !== "pdf") return
 
+    // pdfjs-dist is ~1MB and needs browser globals (DOMMatrix) — load it only when a PDF actually plays
+    const { getDocument, GlobalWorkerOptions } = await import("pdfjs-dist")
     GlobalWorkerOptions.workerSrc = "./assets/pdf.worker.min.mjs"
     const loadingTask = getDocument(encodeFilePath(data.id))
     const pdfDoc = await loadingTask.promise

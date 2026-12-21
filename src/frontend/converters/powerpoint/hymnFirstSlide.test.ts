@@ -1,3 +1,6 @@
+// @vitest-environment happy-dom
+// This test transitively imports browser-coupled frontend modules
+// (stores -> menuClick -> cameraManager uses `window`).
 import { describe, expect, it } from "vitest"
 import { firstSlidePreviewFromPpt } from "./hymnFirstSlide"
 
