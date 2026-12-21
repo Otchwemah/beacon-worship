@@ -50,8 +50,7 @@ const detector = new BibleSearchDetector(
 
 describe("BibleSearchDetector explicit references", () => {
     it("keeps a citation when the pastor keeps preaching after it", async () => {
-        const transcript =
-            "Turn with me to John chapter 3 verse 16 and for God so loved the world that he gave his only begotten Son that whoever believes in him should not perish but have everlasting life amen"
+        const transcript = "Turn with me to John chapter 3 verse 16 and for God so loved the world that he gave his only begotten Son that whoever believes in him should not perish but have everlasting life amen"
         const match = await detector.search(transcript, "")
         expect(match).toMatchObject({
             type: "scripture",

@@ -43,7 +43,9 @@
 </script>
 
 <section class="panel transcript">
-    <h3>Live transcript {#if listening}<i class="pulse"></i>{/if}</h3>
+    <h3>
+        Live transcript {#if listening}<i class="pulse"></i>{/if}
+    </h3>
     <div class="scroll" bind:this={transcriptElem} on:scroll={onTranscriptScroll}>
         {#if shown.trim()}
             <p class="body-text">{shown}</p>

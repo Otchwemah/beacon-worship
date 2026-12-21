@@ -43,11 +43,7 @@
         .map(([id]) => id)
 
     $: isFolderSelection = !!(category && $hymnFolders[category])
-    $: folderDecks = isFolderSelection
-        ? decksFromHymnFolders($hymnFolders, category)
-        : category === "all" || category === "unlabeled" || !category
-          ? decksFromHymnFolders($hymnFolders)
-          : decksFromHymnFolders($hymnFolders).filter((deck) => deck.category === category)
+    $: folderDecks = isFolderSelection ? decksFromHymnFolders($hymnFolders, category) : category === "all" || category === "unlabeled" || !category ? decksFromHymnFolders($hymnFolders) : decksFromHymnFolders($hymnFolders).filter((deck) => deck.category === category)
     $: importedDecks = filterHymnDecks($sortedShowsList, {
         category: isFolderSelection ? $hymnFolders[category]?.categoryId || "all" : category,
         hymnCategoryIds,
@@ -136,14 +132,7 @@
     <HymnsToolbar count={filtered.length} total={hymnDecks.length} />
 
     {#if mode === "grid"}
-        <div
-            bind:this={gridScroller}
-            bind:clientWidth={wrapW}
-            bind:clientHeight={viewH}
-            class="grid-wrap {readOnly ? '' : 'context #drawer_show'}"
-            on:scroll={onGridScroll}
-            on:mouseup={() => focusedArea.set("show_drawer")}
-        >
+        <div bind:this={gridScroller} bind:clientWidth={wrapW} bind:clientHeight={viewH} class="grid-wrap {readOnly ? '' : 'context #drawer_show'}" on:scroll={onGridScroll} on:mouseup={() => focusedArea.set("show_drawer")}>
             {#if filtered.length}
                 <div class="hymn-grid-pad" style="height: {padTop}px;"></div>
                 <div class="hymn-grid" style="grid-template-columns: repeat({columns}, minmax(0, 1fr));grid-auto-rows: {tileH}px;">
@@ -153,17 +142,17 @@
                 </div>
                 <div class="hymn-grid-pad" style="height: {padBottom}px;"></div>
             {:else if isSearching}
-                    <Center size={1.2} faded><T id="empty.search" /></Center>
-                {:else}
-                    <Center size={1.1} faded>
-                        <Icon id="book" size={2} />
-                        <p style="margin-top: 10px;"><T id="hymns.empty" /></p>
-                        <p class="sub"><T id="hymns.empty_hint" /></p>
-                        <MaterialButton icon="folder" title="hymns.load_folder_hint" disabled={readOnly} on:click={loadFolder} style="margin-top: 16px;" white>
-                            <T id="hymns.load_folder" />
-                        </MaterialButton>
-                    </Center>
-                {/if}
+                <Center size={1.2} faded><T id="empty.search" /></Center>
+            {:else}
+                <Center size={1.1} faded>
+                    <Icon id="book" size={2} />
+                    <p style="margin-top: 10px;"><T id="hymns.empty" /></p>
+                    <p class="sub"><T id="hymns.empty_hint" /></p>
+                    <MaterialButton icon="folder" title="hymns.load_folder_hint" disabled={readOnly} on:click={loadFolder} style="margin-top: 16px;" white>
+                        <T id="hymns.load_folder" />
+                    </MaterialButton>
+                </Center>
+            {/if}
         </div>
     {:else}
         <Autoscroll style="overflow-y: auto;flex: 1;">

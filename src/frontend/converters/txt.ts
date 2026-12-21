@@ -660,7 +660,6 @@ function fixText(text: string, formatText: boolean): string {
         text = text.replace(/\([^)]{1,2}\) /g, "")
     }
 
-
     if (formatText) {
         // repeat text
         let firstRepeater = text.indexOf(":/:")

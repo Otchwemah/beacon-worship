@@ -44,10 +44,7 @@
         </MaterialButton>
     </p>
 
-    <p class="disclaimer">
-        Beacon Worship is an independent customized build based on FreeShow 1.6.6. It is not an official FreeShow release.
-        FreeShow is open-source software (GPL-3.0) by Kristoffer Vassbø / ChurchApps; upstream copyright, attribution and notices are retained.
-    </p>
+    <p class="disclaimer">Beacon Worship is an independent customized build based on FreeShow 1.6.6. It is not an official FreeShow release. FreeShow is open-source software (GPL-3.0) by Kristoffer Vassbø / ChurchApps; upstream copyright, attribution and notices are retained.</p>
 
     <!-- <p>
         <Link url="https://churchapps.org/">ChurchApps</Link>

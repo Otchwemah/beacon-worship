@@ -45,10 +45,7 @@
     </Center>
 {:else if sources.length}
     {#each sources as screen}
-        <OMTStream
-            {screen}
-            on:click={(e) => click(e.detail || e, screen)}
-        />
+        <OMTStream {screen} on:click={(e) => click(e.detail || e, screen)} />
     {/each}
 {:else}
     <Center faded>

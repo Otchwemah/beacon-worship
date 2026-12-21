@@ -100,7 +100,15 @@ describe("decksFromHymnFolders / findHymnFile", () => {
 describe("setHymnFileThumbnails", () => {
     it("writes thumbnails without mutating other files", () => {
         const folders = {
-            f1: { name: "PHB", path: "/h", categoryId: "phb", files: [{ id: "a", name: "A", path: "/h/a.pptx" }, { id: "b", name: "B", path: "/h/b.pptx" }] }
+            f1: {
+                name: "PHB",
+                path: "/h",
+                categoryId: "phb",
+                files: [
+                    { id: "a", name: "A", path: "/h/a.pptx" },
+                    { id: "b", name: "B", path: "/h/b.pptx" }
+                ]
+            }
         }
         const next = setHymnFileThumbnails(folders, { a: "/cache/a.jpg" })
         expect(next).not.toBe(folders)
@@ -119,7 +127,15 @@ describe("setHymnFileThumbnails", () => {
 describe("setHymnFilePreviews", () => {
     it("writes first-slide miniatures without mutating other files", () => {
         const folders = {
-            f1: { name: "PHB", path: "/h", categoryId: "phb", files: [{ id: "a", name: "A", path: "/h/a.pptx" }, { id: "b", name: "B", path: "/h/b.pptx" }] }
+            f1: {
+                name: "PHB",
+                path: "/h",
+                categoryId: "phb",
+                files: [
+                    { id: "a", name: "A", path: "/h/a.pptx" },
+                    { id: "b", name: "B", path: "/h/b.pptx" }
+                ]
+            }
         }
         const preview = { text: "verse 1" }
         const next = setHymnFilePreviews(folders, { a: preview })

@@ -73,7 +73,6 @@ export class NdiSender {
         }
     }
 
-
     static initNameNDI(name?: string, outputName?: string) {
         return name || `Beacon Worship NDI${outputName ? ` - ${outputName}` : ""}`
     }

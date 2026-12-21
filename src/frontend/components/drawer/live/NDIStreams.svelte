@@ -38,10 +38,7 @@
     </Center>
 {:else if sources.length}
     {#each sources as screen}
-        <NDIStream
-            {screen}
-            on:click={(e) => click(e.detail || e, screen)}
-        />
+        <NDIStream {screen} on:click={(e) => click(e.detail || e, screen)} />
     {/each}
 {:else}
     <Center faded>

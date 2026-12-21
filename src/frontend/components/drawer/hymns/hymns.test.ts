@@ -49,14 +49,7 @@ describe("getHymnNumber", () => {
 })
 
 describe("filterHymnDecks", () => {
-    const shows = [
-        show({ id: "1", name: "PHB 1", origin: "powerpoint", category: "phb" }),
-        show({ id: "2", name: "Song", category: "songs" }),
-        show({ id: "3", name: "PHB 2", origin: "powerpoint", category: "phb" }),
-        show({ id: "4", name: "Loose deck", origin: "powerpoint", category: null }),
-        show({ id: "5", name: "Hidden", origin: "powerpoint", category: "phb", private: true }),
-        show({ id: "6", name: "Archived", origin: "powerpoint", category: "old" })
-    ]
+    const shows = [show({ id: "1", name: "PHB 1", origin: "powerpoint", category: "phb" }), show({ id: "2", name: "Song", category: "songs" }), show({ id: "3", name: "PHB 2", origin: "powerpoint", category: "phb" }), show({ id: "4", name: "Loose deck", origin: "powerpoint", category: null }), show({ id: "5", name: "Hidden", origin: "powerpoint", category: "phb", private: true }), show({ id: "6", name: "Archived", origin: "powerpoint", category: "old" })]
 
     it("returns only hymn decks for 'all'", () => {
         expect(filterHymnDecks(shows, { category: "all" }).map((s) => s.id)).toEqual(["1", "3", "4", "6"])
@@ -109,12 +102,7 @@ describe("getHymnCategoryIds", () => {
 })
 
 describe("searchHymnDecks", () => {
-    const decks = [
-        show({ id: "a", name: "PHB 108 - Amazing Grace", origin: "powerpoint" }),
-        show({ id: "b", name: "PHB 10 - Blessed Assurance", origin: "powerpoint" }),
-        show({ id: "c", name: "PHB 100 - Holy Holy", origin: "powerpoint" }),
-        show({ id: "d", name: "Untitled Deck", origin: "powerpoint" })
-    ]
+    const decks = [show({ id: "a", name: "PHB 108 - Amazing Grace", origin: "powerpoint" }), show({ id: "b", name: "PHB 10 - Blessed Assurance", origin: "powerpoint" }), show({ id: "c", name: "PHB 100 - Holy Holy", origin: "powerpoint" }), show({ id: "d", name: "Untitled Deck", origin: "powerpoint" })]
 
     it("returns everything for an empty query", () => {
         expect(searchHymnDecks(decks, "").map((d) => d.id)).toEqual(["a", "b", "c", "d"])

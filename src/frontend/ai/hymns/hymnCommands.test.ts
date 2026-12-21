@@ -51,11 +51,7 @@ describe("detectHymnCommand", () => {
 })
 
 describe("resolveHymnCommand", () => {
-    const decks = [
-        show({ id: "a", name: "PHB 108", origin: "powerpoint", category: "phb" }),
-        show({ id: "b", name: "MHB 108", origin: "powerpoint", category: "mhb" }),
-        show({ id: "c", name: "PHB 9", origin: "powerpoint", category: "phb" })
-    ]
+    const decks = [show({ id: "a", name: "PHB 108", origin: "powerpoint", category: "phb" }), show({ id: "b", name: "MHB 108", origin: "powerpoint", category: "mhb" }), show({ id: "c", name: "PHB 9", origin: "powerpoint", category: "phb" })]
     const cmd = detectHymnCommand("hymn 108")!
 
     it("activates a unique local match", () => {
@@ -102,13 +98,7 @@ describe("resolveHymnCommand", () => {
 
 describe("getLocalHymnDecks", () => {
     it("returns only local hymn decks, excluding archived/private/hidden", () => {
-        const shows = [
-            show({ id: "1", origin: "powerpoint", category: "phb" }),
-            show({ id: "2", category: "songs" }),
-            show({ id: "3", origin: "powerpoint", category: "old" }),
-            show({ id: "4", origin: "powerpoint", category: "phb", private: true }),
-            show({ id: "5", origin: "powerpoint", category: "hidden" })
-        ]
+        const shows = [show({ id: "1", origin: "powerpoint", category: "phb" }), show({ id: "2", category: "songs" }), show({ id: "3", origin: "powerpoint", category: "old" }), show({ id: "4", origin: "powerpoint", category: "phb", private: true }), show({ id: "5", origin: "powerpoint", category: "hidden" })]
         expect(getLocalHymnDecks(shows, [], ["old"], ["hidden"]).map((s) => s.id)).toEqual(["1"])
     })
 })

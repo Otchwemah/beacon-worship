@@ -91,4 +91,3 @@ export class OnStageProvider extends ContentProvider<OnStageScopes, OnStageAuthD
 }
 
 export type { OnStageAuthData }
-

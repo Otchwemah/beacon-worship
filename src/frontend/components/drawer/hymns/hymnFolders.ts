@@ -44,11 +44,7 @@ export function hymnIdFromPath(filePath: string): string {
 
 export function hymnCategoryIdFromFolder(folderPath: string, name: string): string {
     if (folderPath) return "hymnfolder_" + pathHash(folderPath)
-    return (name || "")
-        .toLowerCase()
-        .replace(/[()]/g, "")
-        .trim()
-        .replace(/\s+/g, "_")
+    return (name || "").toLowerCase().replace(/[()]/g, "").trim().replace(/\s+/g, "_")
 }
 
 export function fileNameFromPath(filePath: string): string {

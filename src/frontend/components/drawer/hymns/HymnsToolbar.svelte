@@ -5,7 +5,6 @@
     import { startShow } from "../../helpers/showActions"
     import MaterialButton from "../../inputs/MaterialButton.svelte"
 
-
     // Beacon Worship — Hymns toolbar, directly above the grid it filters.
     // "Load folder" lives in the LEFT panel (like the Media tab); this bar only searches,
     // switches grid/list, and adjusts the tile size.
@@ -54,9 +53,7 @@
     </div>
 
     {#if hymnHit}
-        <MaterialButton variant="contained" icon="play" disabled={$outLocked} title="Send this hymn live" on:click={() => hymnHit?.hymnShowId && startShow(hymnHit.hymnShowId)}>
-            Go live
-        </MaterialButton>
+        <MaterialButton variant="contained" icon="play" disabled={$outLocked} title="Send this hymn live" on:click={() => hymnHit?.hymnShowId && startShow(hymnHit.hymnShowId)}>Go live</MaterialButton>
     {/if}
 
     <span class="count" title={translateText("hymns.count_hint")}>

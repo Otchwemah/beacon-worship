@@ -6,9 +6,5 @@
 // actually created category Y, and the imported decks would not appear in the Hymns tab.
 
 export function hymnBookCategoryId(name: string): string {
-    return (name || "")
-        .toLowerCase()
-        .replace(/[()]/g, "")
-        .trim()
-        .replace(/\s+/g, "_")
+    return (name || "").toLowerCase().replace(/[()]/g, "").trim().replace(/\s+/g, "_")
 }

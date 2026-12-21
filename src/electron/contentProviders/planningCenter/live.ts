@@ -52,10 +52,7 @@ export async function pcoGetLiveData(serviceTypeId: string, planId: string): Pro
         planTimesCache.set(planTimesCacheKey, { serviceStartAt, serviceEndAt, fetchedAt: Date.now() })
     }
 
-    const [liveList, orgId] = await Promise.all([
-        pcoRequest({ scope: "services", endpoint: `service_types/${serviceTypeId}/plans/${planId}/live` }),
-        getOrgId()
-    ])
+    const [liveList, orgId] = await Promise.all([pcoRequest({ scope: "services", endpoint: `service_types/${serviceTypeId}/plans/${planId}/live` }), getOrgId()])
 
     if (!liveList?.length || !liveList[0]?.id) {
         return { liveId: null, liveChannel: null, orgId, liveStartAt: null, liveEndAt: null, length: null, isPreService: false, serviceStartAt, serviceEndAt }
@@ -74,9 +71,7 @@ export async function pcoGetLiveData(serviceTypeId: string, planId: string): Pro
     const parsedLength = rawLength != null ? Number(rawLength) : null
 
     const planItemId = itemTime.relationships?.plan_item?.data?.id
-    const isPreService = planItemId
-        ? (await pcoRequest({ scope: "services", endpoint: `service_types/${serviceTypeId}/plans/${planId}/items/${planItemId}` }))?.[0]?.attributes?.service_position === "pre_service"
-        : itemTime.attributes.length_offset == null
+    const isPreService = planItemId ? (await pcoRequest({ scope: "services", endpoint: `service_types/${serviceTypeId}/plans/${planId}/items/${planItemId}` }))?.[0]?.attributes?.service_position === "pre_service" : itemTime.attributes.length_offset == null
 
     return {
         liveId,
@@ -98,19 +93,12 @@ export async function pcoGetPusherAuth(socketId: string, channelName: string, se
     if (!access) return null
 
     return new Promise((resolve) => {
-        httpsRequest(
-            PUSHER_AUTH_HOST,
-            `/pusher/auth?service_type=${serviceTypeId}&time=${Date.now()}`,
-            "POST",
-            { Authorization: `Bearer ${access.access_token}`, "Content-Type": "application/x-www-form-urlencoded" },
-            { socket_id: socketId, channel_name: channelName },
-            (err, result) => {
-                if (err) {
-                    console.warn("PCO Pusher auth failed:", err.message)
-                    return resolve(null)
-                }
-                resolve(result)
+        httpsRequest(PUSHER_AUTH_HOST, `/pusher/auth?service_type=${serviceTypeId}&time=${Date.now()}`, "POST", { Authorization: `Bearer ${access.access_token}`, "Content-Type": "application/x-www-form-urlencoded" }, { socket_id: socketId, channel_name: channelName }, (err, result) => {
+            if (err) {
+                console.warn("PCO Pusher auth failed:", err.message)
+                return resolve(null)
             }
-        )
+            resolve(result)
+        })
     })
 }

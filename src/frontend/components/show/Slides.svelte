@@ -491,9 +491,12 @@
         loading = true
         if (loadingTimeout) clearTimeout(loadingTimeout)
         const hymnWait = !!findHymnFile($hymnFolders, showId)
-        loadingTimeout = setTimeout(() => {
-            loading = false
-        }, hymnWait ? 180000 : 8000)
+        loadingTimeout = setTimeout(
+            () => {
+                loading = false
+            },
+            hymnWait ? 180000 : 8000
+        )
     }
 
     $: mode = isLessons ? "grid" : $slidesOptions.mode

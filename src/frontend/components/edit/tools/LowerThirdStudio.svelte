@@ -115,39 +115,18 @@
     <MaterialTextInput label="Title" value={config.title} on:change={(e) => setText("title", e)} />
     <MaterialTextInput label="Organization" value={config.organization} on:change={(e) => setText("organization", e)} />
 
-    <MaterialColorInput
-        label="Accent color"
-        value={config.accent}
-        on:input={(e) => apply({ accent: e.detail })}
-        noLabel
-    />
+    <MaterialColorInput label="Accent color" value={config.accent} on:input={(e) => apply({ accent: e.detail })} noLabel />
 
     <MaterialDropdown label="Animation" options={animations} value={config.animation} defaultValue="slide" on:change={(e) => apply({ animation: e.detail })} />
 
     <MaterialToggleSwitch label="Show speaker photo" checked={config.showPhoto} on:change={(e) => apply({ showPhoto: e.detail })} />
     {#if config.showPhoto}
-        <MaterialFilePicker
-            label="Speaker photo"
-            value={config.photo}
-            icon="image"
-            filter={{ name: "Images", extensions: clone(imageExtensions) }}
-            showThumbnail
-            allowEmpty
-            on:change={(e) => setFile("photo", e.detail || "")}
-        />
+        <MaterialFilePicker label="Speaker photo" value={config.photo} icon="image" filter={{ name: "Images", extensions: clone(imageExtensions) }} showThumbnail allowEmpty on:change={(e) => setFile("photo", e.detail || "")} />
     {/if}
 
     <MaterialToggleSwitch label="Show logo" checked={config.showLogo} on:change={(e) => apply({ showLogo: e.detail })} />
     {#if config.showLogo}
-        <MaterialFilePicker
-            label="Logo"
-            value={config.logo}
-            icon="image"
-            filter={{ name: "Images", extensions: clone(imageExtensions) }}
-            showThumbnail
-            allowEmpty
-            on:change={(e) => setFile("logo", e.detail || "")}
-        />
+        <MaterialFilePicker label="Logo" value={config.logo} icon="image" filter={{ name: "Images", extensions: clone(imageExtensions) }} showThumbnail allowEmpty on:change={(e) => setFile("logo", e.detail || "")} />
     {/if}
 
     <InputRow>

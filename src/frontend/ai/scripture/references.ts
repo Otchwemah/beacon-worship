@@ -10,10 +10,7 @@ export function normalizeReferences(text: string, cacheData: BibleCacheData): st
     normalized = normalized.replace(/\bnumber\s+(\d+:\d+)/giu, "Numbers $1")
 
     // 0b. Sermon lead-ins so "turn with me to John 3:16" does not glue "to" onto the book.
-    normalized = normalized.replace(
-        /\b(?:turn\s+with\s+me\s+to|turn\s+(?:unto|to)|open\s+(?:your|the)\s+bibles?\s+to|our\s+(?:text|reading)\s+is|let\s+us\s+go\s+to|go\s+with\s+me\s+to|please\s+stand\s+(?:with\s+me\s+)?(?:to|for))\b/giu,
-        " "
-    )
+    normalized = normalized.replace(/\b(?:turn\s+with\s+me\s+to|turn\s+(?:unto|to)|open\s+(?:your|the)\s+bibles?\s+to|our\s+(?:text|reading)\s+is|let\s+us\s+go\s+to|go\s+with\s+me\s+to|please\s+stand\s+(?:with\s+me\s+)?(?:to|for))\b/giu, " ")
 
     // 1. Remove punctuation that breaks numbered books and normalize ordinal book prefixes (e.g., "1, john 4" or "first, john" -> "1 john")
     normalized = normalized.replace(new RegExp(`\\b([1-3]|${ORDINAL_PREFIX_PATTERN})\\s*[,.\\-_]\\s*([\\p{L}]+)`, "giu"), "$1 $2")

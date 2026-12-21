@@ -116,7 +116,14 @@ describe("getPreviewItems — faithful first-slide rendering", () => {
         settings: {},
         items: [
             { id: "a", style: "top:0px;left:0px;width:640px;height:1080px;", align: "text-align: center;", lines: [{ align: "", text: [{ value: "Yijiemɔ", style: "font-size:60px;color:#ffffff;" }] }] },
-            { id: "b", style: "top:0px;left:640px;width:640px;height:1080px;", lines: [{ align: "", text: [{ value: "Line 1", style: "color:#00ff00;" }] }, { align: "", text: [{ value: "Line 2", style: "" }] }] },
+            {
+                id: "b",
+                style: "top:0px;left:640px;width:640px;height:1080px;",
+                lines: [
+                    { align: "", text: [{ value: "Line 1", style: "color:#00ff00;" }] },
+                    { align: "", text: [{ value: "Line 2", style: "" }] }
+                ]
+            },
             { id: "img", type: "media", style: "top:0;left:0;width:1920px;height:1080px;", src: "/media/bg.png", fit: "fill" },
             { id: "vid", type: "media", style: "top:0;left:0;", src: "/media/clip.mp4" },
             { id: "timer", style: "top:0;left:0;", timer: { id: "t1" } },
@@ -221,13 +228,30 @@ describe("faithful hymn thumbnails — shapes, alignment and gradients", () => {
     })
 
     it("keeps right and justified alignment too", () => {
-        const s: any = { items: [{ id: "x", style: "top:0;left:0;", lines: [{ align: "text-align: right;", text: [{ value: "R", style: "" }] }, { align: "text-align: justify;", text: [{ value: "J", style: "" }] }] }] }
+        const s: any = {
+            items: [
+                {
+                    id: "x",
+                    style: "top:0;left:0;",
+                    lines: [
+                        { align: "text-align: right;", text: [{ value: "R", style: "" }] },
+                        { align: "text-align: justify;", text: [{ value: "J", style: "" }] }
+                    ]
+                }
+            ]
+        }
         expect(getPreviewItems(s).map((a) => a.lines[0].align)).toEqual(["text-align: right;"])
         expect(getPreviewItems(s)[0].lines.map((l) => l.align)).toEqual(["text-align: right;", "text-align: justify;"])
     })
 
     it("inherits the item colour for SVG paths only when a real colour is set", () => {
-        const withColor: any = { items: [{ id: "a", type: "icon", style: "color:#ff0000;", customSvg: "<svg/>" }, { id: "b", type: "icon", style: "color:;", customSvg: "<svg/>" }, { id: "c", type: "icon", style: "top:0;", customSvg: "<svg/>" }] }
+        const withColor: any = {
+            items: [
+                { id: "a", type: "icon", style: "color:#ff0000;", customSvg: "<svg/>" },
+                { id: "b", type: "icon", style: "color:;", customSvg: "<svg/>" },
+                { id: "c", type: "icon", style: "top:0;", customSvg: "<svg/>" }
+            ]
+        }
         const items = getPreviewItems(withColor)
         expect(items.find((a) => a.id === "a")!.useCurrentColor).toBe(true)
         expect(items.find((a) => a.id === "b")!.useCurrentColor).toBe(false)

@@ -102,9 +102,7 @@ export function parseScriptureReference(refStr: string): ParsedReference | null 
 /** Minimal shape of BibleCacheData.referenceIndex needed for navigation. */
 export type ReferenceIndex = Map<string, { bookName: string; chapterNumber: number; verseCount: number }>
 
-export type VerseNavigationResolution =
-    | { status: "navigate"; content: string }
-    | { status: "unavailable"; reason: "no_current" | "unknown_chapter" | "end_of_book" | "start_of_book" }
+export type VerseNavigationResolution = { status: "navigate"; content: string } | { status: "unavailable"; reason: "no_current" | "unknown_chapter" | "end_of_book" | "start_of_book" }
 
 /** Resolve a next/previous verse or chapter command against the local Bible reference index. Pure. */
 export function resolveVerseNavigation(direction: VerseDirection, currentRef: string | null | undefined, referenceIndex: ReferenceIndex, unit: NavigationUnit = "verse"): VerseNavigationResolution {

@@ -40,7 +40,6 @@ export async function presentSermonVerse(verse: SermonVerse): Promise<boolean> {
 }
 
 async function presentSermonVerseInner(verse: SermonVerse): Promise<boolean> {
-
     if (verse.kind === "hymn") {
         if (!verse.hymnShowId) {
             newToast("That hymn is not in the local library")

@@ -133,7 +133,7 @@
             </video>
         {/if}
         <div class="mediaContainer" style={cropState.mediaContainerStyle}>
-            <video style={style} bind:this={videoElem}>
+            <video {style} bind:this={videoElem}>
                 <track kind="captions" />
             </video>
         </div>

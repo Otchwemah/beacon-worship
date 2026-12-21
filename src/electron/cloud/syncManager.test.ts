@@ -1383,9 +1383,7 @@ describe("syncManager tests", () => {
             const now = Date.now()
             const showsDir = getDataFolderPath("shows")
 
-            await createCloudState([
-                { name: "SHOWS/cloud-item.show", content: JSON.stringify(["cloud-item-id", { name: "Cloud Item", slides: [], timestamps: { modified: now } }]) }
-            ], {
+            await createCloudState([{ name: "SHOWS/cloud-item.show", content: JSON.stringify(["cloud-item-id", { name: "Cloud Item", slides: [], timestamps: { modified: now } }]) }], {
                 devices: ["other-device-id"],
                 modified: { "other-device-id": now },
                 created: { "SHOWS_CONTENT_cloud-item.show": ["other-device-id"] }
@@ -1411,9 +1409,7 @@ describe("syncManager tests", () => {
             const now = Date.now()
             const showsDir = getDataFolderPath("shows")
 
-            await createCloudState([
-                { name: "SHOWS/cloud-readonly-item.show", content: JSON.stringify(["cloud-ro-id", { name: "Cloud RO Item", slides: [], timestamps: { modified: now } }]) }
-            ], {
+            await createCloudState([{ name: "SHOWS/cloud-readonly-item.show", content: JSON.stringify(["cloud-ro-id", { name: "Cloud RO Item", slides: [], timestamps: { modified: now } }]) }], {
                 devices: ["other-device-id"],
                 modified: { "other-device-id": now },
                 created: { "SHOWS_CONTENT_cloud-readonly-item.show": ["other-device-id"] }
@@ -1459,9 +1455,7 @@ describe("syncManager tests", () => {
             const now = Date.now()
             const showsDir = getDataFolderPath("shows")
 
-            await createCloudState([
-                { name: "SHOWS/cloud-replace-target.show", content: JSON.stringify(["replace-target-id", { name: "Replace Target", slides: [], timestamps: { modified: now } }]) }
-            ], { devices: ["test-device-id"], modified: { "test-device-id": now } })
+            await createCloudState([{ name: "SHOWS/cloud-replace-target.show", content: JSON.stringify(["replace-target-id", { name: "Replace Target", slides: [], timestamps: { modified: now } }]) }], { devices: ["test-device-id"], modified: { "test-device-id": now } })
 
             await writeFileAsync(path.join(showsDir, "stale-local.show"), JSON.stringify(["stale-id", { name: "Stale Local", slides: [] }]))
 

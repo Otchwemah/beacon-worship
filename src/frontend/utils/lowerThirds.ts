@@ -4,22 +4,7 @@ import { overlayCategories, templateCategories } from "../stores"
 export const LOWER_THIRD_CATEGORY = "lower_thirds"
 export const BEACON_GOLD = "#DBAC64"
 
-export type LowerThirdLayout =
-    | "stripe"
-    | "fullbar"
-    | "photoLeft"
-    | "photoCard"
-    | "logoRight"
-    | "minimal"
-    | "flag"
-    | "capsule"
-    | "split"
-    | "glass"
-    | "ribbon"
-    | "corner"
-    | "ticker"
-    | "centered"
-    | "live"
+export type LowerThirdLayout = "stripe" | "fullbar" | "photoLeft" | "photoCard" | "logoRight" | "minimal" | "flag" | "capsule" | "split" | "glass" | "ribbon" | "corner" | "ticker" | "centered" | "live"
 
 export interface LowerThirdVariant {
     id: string

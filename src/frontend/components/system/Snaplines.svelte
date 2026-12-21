@@ -123,10 +123,7 @@
     {@const isX = line[0].includes("x")}
     {@const isCenter = line[0].endsWith("c")}
     {@const thickness = (isCenter ? 2.5 : 1.25) / ratio}
-    <div
-        class="line {line[0]}"
-        style="{isX ? `left: ${line[1]}px; width: ${thickness}px; height: 100%;` : `top: ${line[1]}px; height: ${thickness}px; width: 100%;`}transform: translate{isX ? 'X' : 'Y'}(-50%);"
-    />
+    <div class="line {line[0]}" style="{isX ? `left: ${line[1]}px; width: ${thickness}px; height: 100%;` : `top: ${line[1]}px; height: ${thickness}px; width: 100%;`}transform: translate{isX ? 'X' : 'Y'}(-50%);" />
 {/each}
 
 <style>

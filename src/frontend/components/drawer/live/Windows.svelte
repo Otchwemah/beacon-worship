@@ -34,11 +34,7 @@
 {#if fullFilteredWindows.length}
     {#key fullFilteredWindows}
         {#each fullFilteredWindows as window}
-            <Capture
-                bind:streams
-                screen={window}
-                on:click={(e) => click(e.detail || e, window)}
-            />
+            <Capture bind:streams screen={window} on:click={(e) => click(e.detail || e, window)} />
         {/each}
     {/key}
 {:else}

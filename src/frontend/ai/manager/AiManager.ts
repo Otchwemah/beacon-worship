@@ -315,8 +315,7 @@ export class AiManager {
             return true
         }
 
-        const key =
-            resolution.reason === "no_current" ? "ai.nav_no_current" : resolution.reason === "end_of_book" ? "ai.nav_end_of_book" : resolution.reason === "start_of_book" ? "ai.nav_start_of_book" : "ai.nav_unknown_chapter"
+        const key = resolution.reason === "no_current" ? "ai.nav_no_current" : resolution.reason === "end_of_book" ? "ai.nav_end_of_book" : resolution.reason === "start_of_book" ? "ai.nav_start_of_book" : "ai.nav_unknown_chapter"
         this.reportScriptureCommandUnavailable(command.rationale, key)
         return true
     }

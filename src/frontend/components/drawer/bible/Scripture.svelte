@@ -1059,17 +1059,7 @@
 <svelte:window on:keydown={keydown} on:mouseup={mouseup} />
 
 <!-- Beacon Worship: reference + phrase search, side by side, always visible. -->
-<ScriptureSearchBars
-    bind:this={searchBars}
-    bind:reference={searchValue}
-    bind:phrase={contentSearchValue}
-    phraseDisabled={phraseSearchDisabled}
-    phraseDisabledReason={translateText("scripture.phrase_unavailable")}
-    resultCount={contentSearchResults === null ? null : contentSearchResults.length}
-    on:referenceChange={referenceSearchChanged}
-    on:phraseChange={phraseSearchChanged}
-    on:phraseSubmit={searchInBible}
-/>
+<ScriptureSearchBars bind:this={searchBars} bind:reference={searchValue} bind:phrase={contentSearchValue} phraseDisabled={phraseSearchDisabled} phraseDisabledReason={translateText("scripture.phrase_unavailable")} resultCount={contentSearchResults === null ? null : contentSearchResults.length} on:referenceChange={referenceSearchChanged} on:phraseChange={phraseSearchChanged} on:phraseSubmit={searchInBible} />
 
 <div class="scroll" style="flex: 1;overflow-y: auto;">
     <div class="main scripture">

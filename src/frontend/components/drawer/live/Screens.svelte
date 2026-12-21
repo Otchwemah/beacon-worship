@@ -18,9 +18,5 @@
 </script>
 
 {#each screens as screen}
-    <Capture
-        bind:streams
-        {screen}
-        on:click={(e) => click(e.detail || e, screen)}
-    />
+    <Capture bind:streams {screen} on:click={(e) => click(e.detail || e, screen)} />
 {/each}

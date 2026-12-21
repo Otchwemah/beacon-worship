@@ -27,7 +27,7 @@ export let lastAttemptedPassword = ""
 export function openLayout(id: string, password?: string) {
     lastAttemptedLayoutId = id
     if (password !== undefined) lastAttemptedPassword = password
-    const pwd = (password && password.length > 0) ? password : (localStorage.getItem("password_" + id) || localStorage.getItem("password") || "")
+    const pwd = password && password.length > 0 ? password : localStorage.getItem("password_" + id) || localStorage.getItem("password") || ""
 
     const layoutsList = _get("layouts") || []
     const layoutObj = layoutsList.find((a) => a.id === id)

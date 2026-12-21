@@ -3,12 +3,7 @@ import { hymnBookCategoryId } from "./hymnBookCategory"
 
 // The id rule must match createCategory() in converters/importHelpers.ts exactly, otherwise
 // a folder import registers one category as a hymn book while a different one gets created.
-const createCategoryIdRule = (name: string) =>
-    name
-        .toLowerCase()
-        .replace(/[()]/g, "")
-        .trim()
-        .replace(/\s+/g, "_")
+const createCategoryIdRule = (name: string) => name.toLowerCase().replace(/[()]/g, "").trim().replace(/\s+/g, "_")
 
 describe("hymnBookCategoryId", () => {
     it("matches the createCategory id rule for realistic folder names", () => {

@@ -450,7 +450,7 @@
     let lastScrolledChapter = -1
     let lastScrolledBook = -1
 
-    $: currentActiveOrDisplayedVerse = activeVerse > 0 ? activeVerse : (activeBook === displayedBookIndex && activeChapter === displayedChapterIndex ? displayedVerseNumber : 0)
+    $: currentActiveOrDisplayedVerse = activeVerse > 0 ? activeVerse : activeBook === displayedBookIndex && activeChapter === displayedChapterIndex ? displayedVerseNumber : 0
 
     $: if (depth === 2 && currentActiveOrDisplayedVerse > 0 && versesContainer && verses.length > 0) {
         const viewChanged = $scriptureViewList !== previousViewList
@@ -462,9 +462,12 @@
             lastScrolledChapter = activeChapter
             lastScrolledBook = activeBook
             const targetVerse = currentActiveOrDisplayedVerse
-            setTimeout(() => {
-                scrollToVerse(targetVerse)
-            }, viewChanged || chapterChanged ? 150 : 50)
+            setTimeout(
+                () => {
+                    scrollToVerse(targetVerse)
+                },
+                viewChanged || chapterChanged ? 150 : 50
+            )
         }
         previousViewList = $scriptureViewList
     } else {

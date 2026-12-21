@@ -28,10 +28,7 @@
 
 {#if sources.length}
     {#each sources as screen}
-        <BmdStream
-            {screen}
-            on:click={(e) => click(e.detail || e, screen)}
-        />
+        <BmdStream {screen} on:click={(e) => click(e.detail || e, screen)} />
     {/each}
 {:else}
     <Center faded>

@@ -50,15 +50,7 @@
     {#if candidateCategories.length}
         <div class="category-list">
             {#each candidateCategories as category (category.id)}
-                <MaterialCheckbox
-                    small
-                    label={category.name}
-                    icon={category.icon || "book"}
-                    data={showCounts[category.id] || 0}
-                    checked={hymnCategoryIds.includes(category.id)}
-                    disabled={readOnly}
-                    on:change={(e) => setCategory(category.id, e.detail)}
-                />
+                <MaterialCheckbox small label={category.name} icon={category.icon || "book"} data={showCounts[category.id] || 0} checked={hymnCategoryIds.includes(category.id)} disabled={readOnly} on:change={(e) => setCategory(category.id, e.detail)} />
             {/each}
         </div>
     {:else}

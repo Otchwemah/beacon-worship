@@ -20,10 +20,7 @@ export const DECK_THUMBNAIL_BASENAME = "deck-thumbnail"
 // use backslashes or a leading "./" / "/" so a valid preview is never skipped.
 export function normalizeEntryName(entryName: string): string {
     if (typeof entryName !== "string") return ""
-    return entryName
-        .replace(/\\/g, "/")
-        .replace(/^\.\//, "")
-        .replace(/^\/+/, "")
+    return entryName.replace(/\\/g, "/").replace(/^\.\//, "").replace(/^\/+/, "")
 }
 
 export function isPowerpointThumbnailEntry(entryName: string): boolean {

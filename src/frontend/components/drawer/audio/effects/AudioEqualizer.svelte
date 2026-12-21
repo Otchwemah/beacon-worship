@@ -407,7 +407,6 @@
         }
         return `${freq}`
     }
-
 </script>
 
 <div class="equalizer-container" style="--accent: #5295ad;" bind:this={containerElement}>
