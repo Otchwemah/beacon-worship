@@ -333,7 +333,7 @@
 
     .setting-hint {
         margin: -4px 0 8px;
-        font-size: 0.75rem;
+        font-size: 0.8rem;
         line-height: 1.35;
         opacity: 0.65;
         white-space: normal;

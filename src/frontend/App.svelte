@@ -4,7 +4,7 @@
     import ContextMenu from "./components/context/ContextMenu.svelte"
     import Pdf from "./components/export/Pdf.svelte"
     import Guide from "./components/guide/Guide.svelte"
-    import { getContrast } from "./components/helpers/color"
+    import { getReadableTextColor } from "./components/helpers/color"
     import { getBlending } from "./components/helpers/output"
     import { checkTimers, startEventTimer, startTimer } from "./components/helpers/timerTick"
     import Loader from "./components/main/Loader.svelte"
@@ -55,8 +55,9 @@
     $: document.documentElement.setAttribute("dir", $localeDirection)
     $: document.documentElement.setAttribute("lang", $language)
 
-    $: contrastColor = getContrast($themes[$theme]?.colors?.secondary || "")
-    $: secondaryContrast = `--secondary-text: ${contrastColor === "#000000" ? "#131313" : "#f0f0ff"};`
+    // readable text color on the theme's secondary color (buttons, clips, keys)
+    $: contrastColor = getReadableTextColor($themes[$theme]?.colors?.secondary || "")
+    $: secondaryContrast = `--secondary-text: ${contrastColor};`
     $: globalStyle = `${isWindows ? "height: calc(100% - 25px);" : ""}${secondaryContrast}${blending}`
 
     let ready = false

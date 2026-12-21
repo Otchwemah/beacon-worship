@@ -326,7 +326,12 @@
         "text": "Type something",
         "timers": "No timers",
         "input": "Missing value in input",
-        "recording": "Right click a screen or window to start a recording."
+        "recording": "Right click a screen or window to start a recording.",
+        "media_files": "No media files",
+        "media_files_hint": "Click \"Add folder\" to browse media on your computer.",
+        "audio_files": "No audio files",
+        "audio_files_hint": "Click \"Add folder\" to browse audio on your computer.",
+        "favourites": "No favourites yet"
     },
     "remote": {
         "projects": "Projects",

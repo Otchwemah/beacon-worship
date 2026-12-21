@@ -17,8 +17,8 @@
         "primary-darker",
         "primary-darkest",
         "secondary",
-        "text",
-        "secondary-text"
+        "text"
+        // "secondary-text", // runtime-managed from "secondary" (App.svelte getReadableTextColor)
         // "textInvert",
         // "secondary-opacity",
         // "hover",

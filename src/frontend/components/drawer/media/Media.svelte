@@ -626,9 +626,22 @@
             </div>
         {:else}
             <div class={specialTabs.includes(active || "") ? "" : "context #media"} style="display: contents;">
-                <Center style="opacity: 0.2;">
-                    <Icon id="noImage" size={5} white />
-                </Center>
+                {#if active === "online" || searchValue.length > 1}
+                    <Center size={1.2} faded><T id="empty.search" /></Center>
+                {:else if active === "favourites"}
+                    <Center size={1.1} faded>
+                        <Icon id="star" size={2} />
+                        <p style="margin-top: 10px;"><T id="empty.favourites" /></p>
+                    </Center>
+                {:else}
+                    <Center size={1.1} faded>
+                        <Icon id="noImage" size={2} />
+                        <p style="margin-top: 10px;"><T id="empty.media_files" /></p>
+                        {#if !Object.keys($mediaFolders).length}
+                            <p class="sub"><T id="empty.media_files_hint" /></p>
+                        {/if}
+                    </Center>
+                {/if}
             </div>
         {/if}
     </div>
@@ -744,6 +757,15 @@
 {/if}
 
 <style>
+    .sub {
+        font-size: 0.85em;
+        opacity: 0.8;
+        max-width: 420px;
+        white-space: normal;
+        line-height: 1.5;
+        padding: 0 20px;
+    }
+
     .tabs {
         display: flex;
         position: relative;

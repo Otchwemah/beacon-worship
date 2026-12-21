@@ -382,9 +382,20 @@
                     {/each}
                 {/key}
             {/key}
+        {:else if searchValue.length > 1}
+            <Center size={1.2} faded><T id="empty.search" /></Center>
+        {:else if active === "favourites"}
+            <Center size={1.1} faded>
+                <Icon id="star" size={2} />
+                <p style="margin-top: 10px;"><T id="empty.favourites" /></p>
+            </Center>
         {:else}
-            <Center style="opacity: 0.2;">
-                <Icon id="noAudio" size={5} white />
+            <Center size={1.1} faded>
+                <Icon id="noAudio" size={2} />
+                <p style="margin-top: 10px;"><T id="empty.audio_files" /></p>
+                {#if !Object.keys($audioFolders).length}
+                    <p class="sub"><T id="empty.audio_files_hint" /></p>
+                {/if}
             </Center>
         {/if}
     </div>
@@ -503,6 +514,15 @@
 {/if}
 
 <style>
+    .sub {
+        font-size: 0.85em;
+        opacity: 0.8;
+        max-width: 420px;
+        white-space: normal;
+        line-height: 1.5;
+        padding: 0 20px;
+    }
+
     .tabs {
         display: flex;
         position: relative;
