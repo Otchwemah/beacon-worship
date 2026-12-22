@@ -1,59 +1,93 @@
 <script lang="ts">
+    import { onMount } from "svelte"
     import Center from "../common/components/Center.svelte"
     import Error from "../common/components/Error.svelte"
     import Auth from "./components/Auth.svelte"
-    import Main from "./components/Main.svelte"
     import { translate } from "./util/helpers"
     import { initSocket } from "./util/socket"
     import { dictionary, errors, isConnected, password } from "./util/stores"
 
     initSocket()
 
-    // test API actions
-    // send("API:get_playlists")
+    // Responsive: tablets get the full desktop-parity workspace, phones get the control surface
+    let isTablet = false
+    let TabletMode: any = null
+    let PhoneControl: any = null
+
+    onMount(() => {
+        const media = window.matchMedia("(min-width: 1000px)")
+        isTablet = media.matches
+        loadFor(isTablet)
+
+        const listener = (e: MediaQueryListEvent) => {
+            isTablet = e.matches
+            loadFor(e.matches)
+        }
+        media.addEventListener("change", listener)
+        return () => media.removeEventListener("change", listener)
+    })
+
+    function loadFor(tablet: boolean) {
+        if (tablet && !TabletMode) import("./components/tablet/TabletMode.svelte").then((m) => (TabletMode = m.default))
+        if (!tablet && !PhoneControl) import("./components/phone/PhoneControl.svelte").then((m) => (PhoneControl = m.default))
+    }
 </script>
 
 <Error errors={$errors} />
 
 {#if $isConnected}
-    <Main />
+    {#if isTablet}
+        {#if TabletMode}
+            <svelte:component this={TabletMode} />
+        {:else}
+            <Center faded>{translate("remote.loading", $dictionary) || "Loading…"}</Center>
+        {/if}
+    {:else if PhoneControl}
+        <svelte:component this={PhoneControl} />
+    {:else}
+        <Center faded>{translate("remote.loading", $dictionary) || "Loading…"}</Center>
+    {/if}
 {:else if $password.required}
     <Auth />
 {:else}
-    <Center>
-        {translate("remote.loading", $dictionary)}
-    </Center>
+    <Center faded>{translate("remote.loading", $dictionary) || "Connecting…"}</Center>
 {/if}
 
 <svelte:head>
     <style>
         :root {
-            --primary: #242832;
-            --primary-lighter: #2f3542;
-            --primary-darker: #191923;
-            --primary-darkest: #12121c;
+            /* Beacon Worship identity — gold accent over theme-adaptive dark surfaces.
+               THEME_COLORS from the desktop app overrides the --primary/--text family live. */
+            --beacon-gold: #dbac64;
+            --beacon-gold-bright: #f2c94c;
+            --beacon-gold-dim: rgba(219, 172, 100, 0.14);
+            --beacon-ink: #0e1016;
+            --beacon-panel: #151821;
+            --beacon-panel-2: #1a1e2a;
+            --beacon-line: rgb(255 255 255 / 0.08);
+            --beacon-line-strong: rgb(255 255 255 / 0.14);
+            --beacon-red: #e5484d;
+            --beacon-green: #46a758;
+
+            --primary: #14161d;
+            --primary-lighter: #1c2030;
+            --primary-darker: #101218;
+            --primary-darkest: #0b0d12;
             --text: #f0f0ff;
             --textInvert: #131313;
-            --secondary: #f0008c;
-            --secondary-opacity: rgba(240, 0, 140, 0.5);
-            --secondary-text: #f0f0ff;
-            --transparent: #232530;
+            --secondary: #dbac64;
+            --secondary-opacity: rgba(219, 172, 100, 0.45);
+            --secondary-text: #131313;
 
-            --accent: #90caf9;
+            --hover: rgb(255 255 255 / 0.06);
+            --focus: rgb(219 172 100 / 0.35);
 
-            --connected: #27a827;
-            --disconnected: #a82727;
+            --connected: #46a758;
+            --disconnected: #e5484d;
 
-            --red: rgb(255 0 0 / 0.25);
-
-            --hover: rgb(255 255 255 / 0.05);
-            --focus: rgb(255 255 255 / 0.1);
-            /* --active: rgb(230 52 156 / .8); */
-
-            /* --navigation-width: 18vw; */
             --navigation-width: 300px;
 
-            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+            --font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Cantarell, "Ubuntu", sans-serif;
             --font-size: 1em;
         }
 
@@ -62,64 +96,41 @@
             padding: 0;
             box-sizing: border-box;
             user-select: none;
+            -webkit-tap-highlight-color: transparent;
 
-            outline-offset: -4px;
-            outline-color: var(--secondary);
+            outline-offset: -2px;
+            outline-color: var(--beacon-gold);
         }
 
         html {
             height: 100%;
             font-family: var(--font-family);
             font-size: var(--font-size);
+            background: var(--beacon-ink);
         }
 
         body {
             background-color: var(--primary);
             color: var(--text);
-            transition: background-color 0.5s;
-
             font-family: inherit;
             font-size: inherit;
-
             height: 100%;
             display: flex;
             flex-direction: column;
             touch-action: manipulation;
-        }
-
-        /* Match Beacon Worship main app scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track,
-        ::-webkit-scrollbar-corner {
-            background: rgb(255 255 255 / 0.05);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgb(255 255 255 / 0.3);
-            border-radius: 8px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgb(255 255 255 / 0.5);
-        }
-
-        /* Firefox scrollbar */
-        * {
-            scrollbar-width: thin;
-            scrollbar-color: rgb(255 255 255 / 0.3) rgb(255 255 255 / 0.05);
+            overscroll-behavior: none;
         }
 
         h1 {
-            color: var(--secondary);
+            color: var(--beacon-gold);
             text-align: center;
             padding-bottom: 20px;
         }
 
         h2 {
-            color: var(--secondary);
+            color: var(--text);
             text-align: center;
-            font-size: 1.3em;
+            font-size: 1.2em;
             padding: 0;
             width: 100%;
             overflow: hidden;
@@ -128,25 +139,39 @@
             margin: 0;
         }
 
-        .header {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-
-            background-color: var(--primary-darker);
-            color: var(--text);
-            width: 100%;
-
-            height: 56px; /* Match show item height */
-            font-weight: 600;
-            font-size: 1.05em;
+        /* Match Beacon Worship scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track,
+        ::-webkit-scrollbar-corner {
+            background: rgb(255 255 255 / 0.04);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgb(255 255 255 / 0.22);
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgb(255 255 255 / 0.4);
         }
 
-        /* CHECKERED */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: rgb(255 255 255 / 0.25) rgb(255 255 255 / 0.04);
+        }
 
         .checkered {
-            /* background-color: var(--transparent); */
             background: repeating-conic-gradient(rgba(70, 70, 80, 0.1) 0% 25%, transparent 0% 50%) 50% / 26px 26px;
+        }
+
+        /* Shared Beacon micro-label used by both shells */
+        .beacon-label {
+            font-size: 0.62em;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgb(240 240 255 / 0.45);
         }
     </style>
 </svelte:head>

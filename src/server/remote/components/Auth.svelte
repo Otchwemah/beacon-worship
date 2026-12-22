@@ -18,7 +18,7 @@
     <div class="panel">
         <div class="brand">
             <img class="logo" src={beaconLogo} alt="Beacon Worship logo" draggable="false" />
-            <h1>RemoteShow</h1>
+            <h1>Beacon Control</h1>
         </div>
 
         <form on:submit|preventDefault={submit} class="auth-form">
