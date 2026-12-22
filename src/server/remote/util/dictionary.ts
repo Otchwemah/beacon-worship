@@ -22,6 +22,7 @@ export const DEFAULT_DICTIONARY = {
     },
     tabs: {
         shows: "Shows",
+        hymns: "Hymns",
         media: "Media",
         audio: "Audio",
         overlays: "Overlays",

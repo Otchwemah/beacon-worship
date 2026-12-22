@@ -10,12 +10,16 @@
     // ---- lazy sheets -------------------------------------------------------
     let ShowsPage: any = null
     let ScripturePage: any = null
-    let sheet: null | "shows" | "bible" = null
+    let HymnsPage: any = null
+    let MediaPage: any = null
+    let sheet: null | "shows" | "bible" | "hymns" | "media" = null
 
-    function openSheet(name: "shows" | "bible") {
+    function openSheet(name: "shows" | "bible" | "hymns" | "media") {
         sheet = name
         if (name === "shows" && !ShowsPage) import("../pages/Shows.svelte").then((m) => (ShowsPage = m.default))
         if (name === "bible" && !ScripturePage) import("../pages/Scripture.svelte").then((m) => (ScripturePage = m.default))
+        if (name === "hymns" && !HymnsPage) import("../hymns/HymnsPanel.svelte").then((m) => (HymnsPage = m.default))
+        if (name === "media" && !MediaPage) import("../media/MediaPanel.svelte").then((m) => (MediaPage = m.default))
     }
 
     // ---- derived state -----------------------------------------------------
@@ -244,6 +248,14 @@
             <Icon id="shows" size={1.4} white />
             <span>Shows</span>
         </button>
+        <button class="bar-btn" class:active={sheet === "hymns"} on:click={() => openSheet("hymns")}>
+            <Icon id="hymns" size={1.4} white />
+            <span>Hymns</span>
+        </button>
+        <button class="bar-btn" class:active={sheet === "media"} on:click={() => openSheet("media")}>
+            <Icon id="media" size={1.4} white />
+            <span>Media</span>
+        </button>
         <button class="bar-btn" class:active={sheet === "bible"} on:click={() => openSheet("bible")}>
             <Icon id="scripture" size={1.4} white />
             <span>Bible</span>
@@ -261,7 +273,7 @@
             <div class="sheet" transition:slide={{ duration: 220 }}>
                 <div class="sheet-grip" />
                 <div class="sheet-head">
-                    <span class="beacon-label">{sheet === "shows" ? "Select a show" : "Bible"}</span>
+                    <span class="beacon-label">{sheet === "shows" ? "Select a show" : sheet === "hymns" ? "Hymns" : sheet === "media" ? "Media" : "Bible"}</span>
                     <button class="sheet-close" on:click={closeSheet}>
                         <Icon id="close" size={1.2} white />
                     </button>
@@ -270,6 +282,18 @@
                     {#if sheet === "shows"}
                         {#if ShowsPage}
                             <svelte:component this={ShowsPage} />
+                        {:else}
+                            <div class="sheet-loading">Loading…</div>
+                        {/if}
+                    {:else if sheet === "hymns"}
+                        {#if HymnsPage}
+                            <svelte:component this={HymnsPage} phone />
+                        {:else}
+                            <div class="sheet-loading">Loading…</div>
+                        {/if}
+                    {:else if sheet === "media"}
+                        {#if MediaPage}
+                            <svelte:component this={MediaPage} phone />
                         {:else}
                             <div class="sheet-loading">Loading…</div>
                         {/if}

@@ -12,8 +12,11 @@ import { getLayoutRef } from "../components/helpers/show"
 import { updateOut } from "../components/helpers/showActions"
 import { _show } from "../components/helpers/shows"
 import { clearAll } from "../components/output/clear"
+import { presentDeck } from "../components/drawer/hymns/presentDeck"
 import { REMOTE } from "./../../types/Channels"
-import { actions, actionTags, activePage, activeProject, activeShow, activeTimers, audioChannelsData, audioRouting, categories, connections, dictionary, folders, language, openedFolders, outLocked, outputs, overlayCategories, overlays, playerVideos, projects, runningActions, scriptures, serverData, shows, showsCache, styles, templateCategories, templates, theme, themes, timers, variables, variableTags } from "./../stores"
+import { Main } from "../../types/IPC/Main"
+import { requestMain } from "../IPC/main"
+import { actions, actionTags, activePage, activeProject, activeShow, activeTimers, audioChannelsData, audioRouting, categories, connections, dictionary, folders, hymnFolders, language, mediaFolders, openedFolders, outLocked, outputs, overlayCategories, overlays, playerVideos, projects, runningActions, scriptures, serverData, shows, showsCache, special, styles, templateCategories, templates, theme, themes, timers, variables, variableTags } from "./../stores"
 import { lastClickTime } from "./common"
 import { translateText } from "./language"
 import { send } from "./request"
@@ -44,6 +47,10 @@ export const receiveREMOTE: any = {
 
         setConnectedState("REMOTE", msg.id, "entered", true)
 
+        // Beacon Worship — Hymns & Media panel data (mirrored in ACCESS below)
+        send(REMOTE, ["HYMN"], { categoryIds: clone(get(special)?.hymnCategoryIds || []), folders: clone(get(hymnFolders)) })
+        send(REMOTE, ["MEDIA_FOLDERS"], { folders: clone(get(mediaFolders)) })
+
         // msg = { id: msg.id, channel: "SHOWS_CACHE", data: filterObjectArray(get(showsCache), ["name", "private", "category", "timestamps"]) }
         msg = { id: msg.id, channel: "SHOWS", data: get(shows) }
         initializeRemote(msg.id)
@@ -57,6 +64,10 @@ export const receiveREMOTE: any = {
         sendThemeToRemote()
 
         send(REMOTE, ["LANGUAGE"], { lang: get(language), strings: get(dictionary) })
+
+        // Beacon Worship — Hymns & Media panel data (mirrored in PASSWORD above)
+        send(REMOTE, ["HYMN"], { categoryIds: clone(get(special)?.hymnCategoryIds || []), folders: clone(get(hymnFolders)) })
+        send(REMOTE, ["MEDIA_FOLDERS"], { folders: clone(get(mediaFolders)) })
 
         setConnectedState("REMOTE", msg.id, "entered", true)
 
@@ -301,6 +312,33 @@ export const receiveREMOTE: any = {
         }
 
         return msg
+    },
+    // Beacon Worship — Hymns panel: send a deck live. Runs the desktop's own presentDeck
+    // flow, so folder .pptx hymns are converted on demand (same as the desktop grid's
+    // double-click). No reply — output state flows back over OUT / OUT_DATA channels.
+    PRESENT_HYMN: async (msg: any) => {
+        const id = String(msg?.data?.id || "")
+        if (!id) return
+        try {
+            await presentDeck(id)
+        } catch (err) {
+            console.error("PRESENT_HYMN", err)
+        }
+    },
+    // Beacon Worship — Media panel: read a folder from disk exactly like the desktop
+    // Media drawer (Main.READ_FOLDER). Returns a flat entry list the panel indexes by path.
+    MEDIA_LIST: async (msg: any) => {
+        const path = msg?.data?.path
+        if (!path) return
+        try {
+            const data = await requestMain(Main.READ_FOLDER, { path, depth: 0 })
+            const entries = data instanceof Map ? Array.from(data.values()) : Array.isArray(data) ? data : Object.values(data || {})
+            msg.data = { path, entries }
+            return msg
+        } catch (err) {
+            console.error("MEDIA_LIST", err)
+            return
+        }
     },
     GET_OVERLAYS: (msg: any) => {
         msg.data = { overlays: get(overlays), categories: get(overlayCategories) }

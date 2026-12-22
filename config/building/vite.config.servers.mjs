@@ -1,7 +1,7 @@
 import { defineConfig } from "vite"
 import { svelte, vitePreprocess } from "@sveltejs/vite-plugin-svelte"
 import { resolve } from "path"
-import { copyFileSync, mkdirSync, existsSync } from "fs"
+import { copyFileSync, mkdirSync, existsSync, readdirSync } from "fs"
 
 // Define server configurations
 export const servers = {
@@ -29,14 +29,30 @@ function copyServerFiles(id) {
     ]
 
     if (id === "stage") {
-        files.push(
-            { src: resolve(root, `src/server/${id}/html/navigation.js`), dest: resolve(dest, "html/navigation.js") },
-            { src: resolve(root, `src/server/${id}/html/show.css`), dest: resolve(dest, "html/show.css") }
-        )
+        files.push({ src: resolve(root, `src/server/${id}/html/navigation.js`), dest: resolve(dest, "html/navigation.js") }, { src: resolve(root, `src/server/${id}/html/show.css`), dest: resolve(dest, "html/show.css") })
 
         const htmlDest = resolve(dest, "html")
         if (!existsSync(htmlDest)) {
             mkdirSync(htmlDest, { recursive: true })
+        }
+    }
+
+    // Beacon Worship — ship webfonts (CMGSans, Capecoast hymn font) with the remote
+    // controller so tablets/phones render hymn glyphs without locally installed fonts.
+    if (id === "remote") {
+        const fontsSrc = resolve(root, "public/fonts")
+        if (existsSync(fontsSrc)) {
+            const fontsDest = resolve(dest, "fonts")
+            if (!existsSync(fontsDest)) {
+                mkdirSync(fontsDest, { recursive: true })
+            }
+            readdirSync(fontsSrc).forEach((name) => {
+                try {
+                    copyFileSync(resolve(fontsSrc, name), resolve(fontsDest, name))
+                } catch (err) {
+                    console.warn(`Failed to copy font ${name}:`, err.message)
+                }
+            })
         }
     }
 

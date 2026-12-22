@@ -55,6 +55,31 @@
 
 <svelte:head>
     <style>
+        /* Beacon Worship — fonts served from ./fonts (copied into the remote build by
+           vite.config.servers.mjs). Capecoast is the hymn notation font used by imported
+           PowerPoint hymns; without it, tablets/phones fall back and the glyphs break. */
+        @font-face {
+            font-family: "Capecoast";
+            src: url("./fonts/Capecoast.ttf") format("truetype");
+            font-display: swap;
+        }
+        @font-face {
+            font-family: "Capecoast Regular";
+            src: url("./fonts/Capecoast.ttf") format("truetype");
+            font-display: swap;
+        }
+        @font-face {
+            font-family: "CMGSans";
+            src: url("./fonts/CMGSans-Medium.woff2") format("woff2");
+            font-display: swap;
+        }
+        @font-face {
+            font-family: "CMGSans";
+            src: url("./fonts/CMGSans-Bold.woff2") format("woff2");
+            font-weight: 700;
+            font-display: swap;
+        }
+
         :root {
             /* Beacon Worship identity — gold accent over theme-adaptive dark surfaces.
                THEME_COLORS from the desktop app overrides the --primary/--text family live. */

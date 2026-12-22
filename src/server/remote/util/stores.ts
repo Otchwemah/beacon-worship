@@ -97,6 +97,11 @@ export let templateCategories: Writable<{ [key: string]: any }> = writable({})
 export let activeTemplateCategory: Writable<string> = writable("all")
 
 export let mediaCache: Writable<any> = writable({})
+
+// Beacon Worship — Hymns & Media panel state, synced from the desktop over new REMOTE channels
+export let hymnData: Writable<{ categoryIds: string[]; folders: { [key: string]: any } }> = writable({ categoryIds: [], folders: {} })
+export let mediaFoldersData: Writable<{ [key: string]: any }> = writable({})
+export let mediaListData: Writable<{ path: string | string[]; entries: any[] } | null> = writable(null)
 export let textCache: Writable<any> = writable({})
 export let groupsCache: Writable<any> = writable({})
 export let scriptureCache: Writable<{ [key: string]: Bible }> = writable({})
@@ -159,6 +164,9 @@ export const _ = {
     templateCategories,
     activeTemplateCategory,
     mediaCache,
+    hymnData,
+    mediaFoldersData,
+    mediaListData,
     textCache,
     groupsCache,
     scriptureCache,

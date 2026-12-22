@@ -154,6 +154,15 @@ export const receiver = {
     CATEGORIES: (data: any) => {
         _.categories.set(data)
     },
+    HYMN: (data: any) => {
+        _set("hymnData", { categoryIds: data?.categoryIds || [], folders: data?.folders || {} })
+    },
+    MEDIA_FOLDERS: (data: any) => {
+        _set("mediaFoldersData", data?.folders || {})
+    },
+    MEDIA_LIST: (data: any) => {
+        _set("mediaListData", data || null)
+    },
     ACTIVE_SCRIPTURE: (data: any) => {
         const source: any = data?.api || data?.bible || data || {}
         const scriptureId: string = String(source.scriptureId || source.id || "")

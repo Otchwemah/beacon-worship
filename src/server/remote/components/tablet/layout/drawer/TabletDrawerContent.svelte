@@ -15,6 +15,7 @@
     // Component cache - store loaded components
     let TabletDrawerShows: any = null
     let TabletDrawerMedia: any = null
+    let HymnsPanel: any = null
     let TabletDrawerAudio: any = null
     let TabletDrawerOverlays: any = null
     let TabletDrawerTemplates: any = null
@@ -27,7 +28,11 @@
         import("./pages/TabletDrawerShows.svelte").then((m) => (TabletDrawerShows = m.default))
     }
     $: if (loaded.includes("media") && !TabletDrawerMedia) {
-        import("./pages/TabletDrawerMedia.svelte").then((m) => (TabletDrawerMedia = m.default))
+        // Beacon Worship — the desktop Media drawer's folder/file browser
+        import("../../../media/MediaPanel.svelte").then((m) => (TabletDrawerMedia = m.default))
+    }
+    $: if (loaded.includes("hymns") && !HymnsPanel) {
+        import("../../../hymns/HymnsPanel.svelte").then((m) => (HymnsPanel = m.default))
     }
     $: if (loaded.includes("audio") && !TabletDrawerAudio) {
         import("./pages/TabletDrawerAudio.svelte").then((m) => (TabletDrawerAudio = m.default))
@@ -62,6 +67,14 @@
         <div style="display: {id === 'media' ? 'contents' : 'none'}">
             {#if TabletDrawerMedia}
                 <svelte:component this={TabletDrawerMedia} />
+            {/if}
+        </div>
+    {/if}
+
+    {#if loaded.includes("hymns")}
+        <div style="display: {id === 'hymns' ? 'contents' : 'none'}">
+            {#if HymnsPanel}
+                <svelte:component this={HymnsPanel} />
             {/if}
         </div>
     {/if}

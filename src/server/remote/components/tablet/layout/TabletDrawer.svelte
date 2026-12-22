@@ -8,7 +8,7 @@
     import TabletDrawerContent from "./drawer/TabletDrawerContent.svelte"
     import TabletDrawerNavigation from "./drawer/TabletDrawerNavigation.svelte"
 
-    const DRAWER_TABS = ["shows", "audio", "overlays", "templates", "scripture", "functions"] as const
+    const DRAWER_TABS = ["shows", "hymns", "media", "audio", "overlays", "templates", "scripture", "functions"] as const
 
     const dispatch = createEventDispatcher()
 
@@ -47,7 +47,7 @@
     </div>
 
     <div class="content">
-        {#if $activeDrawerTab !== "audio"}
+        {#if $activeDrawerTab !== "audio" && $activeDrawerTab !== "hymns" && $activeDrawerTab !== "media"}
             <div class="nav-pane">
                 <TabletDrawerNavigation id={$activeDrawerTab} />
             </div>

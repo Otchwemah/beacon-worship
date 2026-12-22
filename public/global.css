@@ -1,3 +1,15 @@
+/* Beacon Worship: Capecoast hymn notation font (imported PowerPoint hymns reference it) */
+@font-face {
+    font-family: "Capecoast";
+    src: url("./fonts/Capecoast.ttf") format("truetype");
+    font-display: swap;
+}
+@font-face {
+    font-family: "Capecoast Regular";
+    src: url("./fonts/Capecoast.ttf") format("truetype");
+    font-display: swap;
+}
+
 /* custom CMG Sans */
 @font-face {
     font-family: "CMGSans";
