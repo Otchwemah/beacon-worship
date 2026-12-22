@@ -1,11 +1,12 @@
 <script lang="ts">
+    import type { ComponentType } from "svelte"
     import { fade, scale } from "svelte/transition"
     import type { Popups } from "../../../types/Main"
     import { EFFECTS_LIST } from "../../audio/effects/audioEffectsHelpers"
     import { activePopup, alertMessage, os, popupData, special } from "../../stores"
     import { MENU_BAR_HEIGHT } from "../../utils/common"
     import { translateText } from "../../utils/language"
-    import { clearPopupSubmit, popups } from "../../utils/popup"
+    import { clearPopupSubmit, popupLoaders } from "../../utils/popup"
     import { disablePopupClose } from "../../utils/shortcuts"
     import T from "../helpers/T.svelte"
     import MaterialButton from "../inputs/MaterialButton.svelte"
@@ -33,6 +34,25 @@
             popupTimeout = null
             if (popupId !== $activePopup) updatePopup()
         }, 250)
+    }
+
+    // lazy popup content: the registry holds loaders, so ~90 popups and their
+    // transitive deps stay out of the startup graph. The version guard keeps a
+    // slow load from overwriting a popup the user has already switched away from.
+    let popupContent: ComponentType | null = null
+    let loadVersion = 0
+    $: if (popupId !== null) loadPopupContent(popupId)
+    async function loadPopupContent(id: Popups) {
+        const version = ++loadVersion
+        popupContent = null
+        const loader = popupLoaders[id]
+        if (!loader) return
+        try {
+            const module = await loader()
+            if (version === loadVersion) popupContent = module.default
+        } catch (error) {
+            if (version === loadVersion) console.error("Failed to load popup:", id, error)
+        }
     }
 
     $: isWindows = $os.platform === "win32"
@@ -78,7 +98,9 @@
                 {/if}
                 <div class="scroll" style="--top-height: {isWindows ? MENU_BAR_HEIGHT : 0}px;" on:scroll={scroll}>
                     <div class="body">
-                        <svelte:component this={popups[popupId]} />
+                        {#if popupContent}
+                            <svelte:component this={popupContent} />
+                        {/if}
                     </div>
                 </div>
             </div>
