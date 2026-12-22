@@ -1,27 +1,23 @@
 <script lang="ts">
+    import type { ComponentType } from "svelte"
     import { drawerTabsData } from "../../stores"
     import T from "../helpers/T.svelte"
     import MaterialButton from "../inputs/MaterialButton.svelte"
-    import Audio from "./audio/Audio.svelte"
-    import Scripture from "./bible/Scripture.svelte"
-    import Calendar from "./calendar/Calendar.svelte"
-    import Hymns from "./hymns/Hymns.svelte"
-    import Media from "./media/Media.svelte"
-    import Sermon from "./sermon/Sermon.svelte"
-    import Actions from "./pages/Actions.svelte"
-    import Interactions from "./pages/Interactions.svelte"
-    import OBS from "./pages/OBS.svelte"
-    import Overlays from "./pages/Overlays.svelte"
-    import Scenes from "./pages/Scenes.svelte"
-    import Shows from "./pages/Shows.svelte"
-    import Templates from "./pages/Templates.svelte"
-    import Variables from "./pages/Variables.svelte"
-    import Timers from "./timers/Timers.svelte"
 
     export let id: string
     export let searchValue: string
     export let firstMatch: null | string
     $: active = $drawerTabsData[id]?.activeSubTab || null
+
+    // Drawer pages load on first open, keeping heavy tabs (scripture converters,
+    // hymn thumbnails, OBS client, sermon/STT, ...) out of the startup graph.
+    // Promises are memoized per page so reactive updates (searchValue, active)
+    // never restart the load or remount the page.
+    const pageCache: Record<string, Promise<{ default: ComponentType }>> = {}
+    function loadPage(name: string, loader: () => Promise<{ default: ComponentType }>) {
+        if (!pageCache[name]) pageCache[name] = loader()
+        return pageCache[name]
+    }
 
     // search active warning
     let searchTab: string | null = null
@@ -54,36 +50,66 @@
     {/if}
 
     {#if id === "shows"}
-        <Shows {active} {searchValue} bind:firstMatch />
+        {#await loadPage("shows", () => import("./pages/Shows.svelte")) then m}
+            <svelte:component this={m.default} {active} {searchValue} bind:firstMatch />
+        {/await}
     {:else if id === "media"}
-        <Media {active} {searchValue} bind:streams />
+        {#await loadPage("media", () => import("./media/Media.svelte")) then m}
+            <svelte:component this={m.default} {active} {searchValue} bind:streams />
+        {/await}
     {:else if id === "audio"}
-        <Audio {active} {searchValue} />
+        {#await loadPage("audio", () => import("./audio/Audio.svelte")) then m}
+            <svelte:component this={m.default} {active} {searchValue} />
+        {/await}
     {:else if id === "overlays"}
-        <Overlays {active} {searchValue} />
+        {#await loadPage("overlays", () => import("./pages/Overlays.svelte")) then m}
+            <svelte:component this={m.default} {active} {searchValue} />
+        {/await}
     {:else if id === "templates"}
-        <Templates {active} {searchValue} />
+        {#await loadPage("templates", () => import("./pages/Templates.svelte")) then m}
+            <svelte:component this={m.default} {active} {searchValue} />
+        {/await}
     {:else if id === "hymns"}
-        <Hymns {active} />
+        {#await loadPage("hymns", () => import("./hymns/Hymns.svelte")) then m}
+            <svelte:component this={m.default} {active} />
+        {/await}
     {:else if id === "scripture"}
-        <Scripture {active} bind:searchValue />
+        {#await loadPage("scripture", () => import("./bible/Scripture.svelte")) then m}
+            <svelte:component this={m.default} {active} bind:searchValue />
+        {/await}
     {:else if id === "sermon"}
-        <Sermon bind:searchValue />
+        {#await loadPage("sermon", () => import("./sermon/Sermon.svelte")) then m}
+            <svelte:component this={m.default} bind:searchValue />
+        {/await}
     {:else if id === "calendar"}
-        <Calendar {active} {searchValue} />
+        {#await loadPage("calendar", () => import("./calendar/Calendar.svelte")) then m}
+            <svelte:component this={m.default} {active} {searchValue} />
+        {/await}
     {:else if id === "functions"}
         {#if active === "actions"}
-            <Actions {searchValue} />
+            {#await loadPage("actions", () => import("./pages/Actions.svelte")) then m}
+                <svelte:component this={m.default} {searchValue} />
+            {/await}
         {:else if active === "timer"}
-            <Timers {searchValue} />
+            {#await loadPage("timer", () => import("./timers/Timers.svelte")) then m}
+                <svelte:component this={m.default} {searchValue} />
+            {/await}
         {:else if active === "variables"}
-            <Variables {searchValue} />
+            {#await loadPage("variables", () => import("./pages/Variables.svelte")) then m}
+                <svelte:component this={m.default} {searchValue} />
+            {/await}
         {:else if active === "scenes"}
-            <Scenes {searchValue} />
+            {#await loadPage("scenes", () => import("./pages/Scenes.svelte")) then m}
+                <svelte:component this={m.default} {searchValue} />
+            {/await}
         {:else if active === "interactions"}
-            <Interactions {searchValue} />
+            {#await loadPage("interactions", () => import("./pages/Interactions.svelte")) then m}
+                <svelte:component this={m.default} {searchValue} />
+            {/await}
         {:else if active === "obs"}
-            <OBS {searchValue} />
+            {#await loadPage("obs", () => import("./pages/OBS.svelte")) then m}
+                <svelte:component this={m.default} {searchValue} />
+            {/await}
         {/if}
     {/if}
 </div>
