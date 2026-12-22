@@ -1,25 +1,40 @@
 <script lang="ts">
-    import TabletLeft from "./layout/TabletLeft.svelte"
-    import TabletCenter from "./layout/TabletCenter.svelte"
-    import TabletRight from "./layout/TabletRight.svelte"
-    import TabletDrawer from "./layout/TabletDrawer.svelte"
+    import { onMount } from "svelte"
     import Resizeable from "./layout/drawer/Resizeable.svelte"
-    import { drawer } from "../../util/stores"
+    import TabletCenter from "./layout/TabletCenter.svelte"
+    import TabletDrawer from "./layout/TabletDrawer.svelte"
+    import TabletLeft from "./layout/TabletLeft.svelte"
+    import TabletRight from "./layout/TabletRight.svelte"
+    import TabletTop from "./layout/TabletTop.svelte"
 
-    // FULLSCREEN
-    let isFullscreen: boolean = false
+    // Desktop-parity workspace: top bar · left drawer · project column · show · output panel
+    let isFullscreen = false
+    let showProjects = true
 
-    $: drawerHeight = $drawer.height ?? 300
+    onMount(() => {
+        // don't crowd narrow tablets with the project column by default
+        if (window.innerWidth < 1280) showProjects = false
+    })
 </script>
 
 <div class="column">
-    <div class="row" style="height: calc(100% - {drawerHeight}px);">
+    <TabletTop {showProjects} {isFullscreen} on:toggleProjects={() => (showProjects = !showProjects)} on:toggleFullscreen={() => (isFullscreen = !isFullscreen)} />
+
+    <div class="row">
         {#if !isFullscreen}
-            <Resizeable id="leftPanelTablet">
-                <div class="left">
-                    <TabletLeft />
+            <Resizeable id="drawerPanelTablet" maxWidth={560}>
+                <div class="pane">
+                    <TabletDrawer />
                 </div>
             </Resizeable>
+
+            {#if showProjects}
+                <Resizeable id="projectPanelTablet" maxWidth={420}>
+                    <div class="pane">
+                        <TabletLeft />
+                    </div>
+                </Resizeable>
+            {/if}
         {/if}
 
         <div class="center">
@@ -28,14 +43,12 @@
 
         {#if !isFullscreen}
             <Resizeable id="rightPanelTablet" side="right">
-                <div class="right">
+                <div class="pane">
                     <TabletRight />
                 </div>
             </Resizeable>
         {/if}
     </div>
-
-    <TabletDrawer />
 </div>
 
 <style>
@@ -51,17 +64,17 @@
 
     .row {
         display: flex;
-        flex: none;
+        flex: 1;
+        min-height: 0;
         overflow: hidden;
-        will-change: height;
     }
 
-    .left,
-    .right {
+    .pane {
         display: flex;
         flex-direction: column;
         overflow: hidden;
         height: 100%;
+        background: var(--primary);
     }
 
     .center {
