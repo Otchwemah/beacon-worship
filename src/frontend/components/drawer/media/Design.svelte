@@ -241,7 +241,7 @@
         gap: 6px;
         padding: 8px;
         border-radius: 10px;
-        background: var(--background);
+        background: var(--background, var(--primary-darkest));
         cursor: pointer;
         transition: background 0.15s;
         outline: none;

@@ -482,7 +482,7 @@
     .content {
         width: 100%;
         resize: vertical;
-        background: var(--background);
+        background: var(--background, var(--primary));
         border: 1px solid var(--text);
         border-radius: 4px;
         color: var(--text);
@@ -515,6 +515,8 @@
     .actions {
         gap: 4px;
         margin-bottom: 4px;
+        /* the Arrange row holds 8+ buttons in a 270px panel — wrap instead of clipping */
+        flex-wrap: wrap;
     }
 
     .spacer {

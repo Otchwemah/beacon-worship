@@ -323,7 +323,9 @@
         z-index: 4000;
         display: flex;
         flex-direction: column;
-        background: var(--background);
+        /* --background is not a theme key (only defined locally by some overlays) —
+           fall back to the theme's primary so the editor never renders transparent. */
+        background: var(--background, var(--primary));
         color: var(--text);
     }
 
@@ -333,7 +335,7 @@
         gap: 8px;
         padding: 8px 12px;
         border-bottom: 1px solid rgba(128, 128, 128, 0.25);
-        background: var(--background);
+        background: var(--background, var(--primary));
         flex-shrink: 0;
     }
 
