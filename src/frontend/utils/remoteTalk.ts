@@ -326,13 +326,21 @@ export const receiveREMOTE: any = {
         }
     },
     // Beacon Worship — Media panel: read a folder from disk exactly like the desktop
-    // Media drawer (Main.READ_FOLDER). Returns a flat entry list the panel indexes by path.
+    // Media drawer (Main.READ_FOLDER). Entries are stripped to the fields the panel
+    // needs — fs.Stats objects and subfolder child listings used to bloat the payload
+    // to megabytes for large folders (that, plus rendering every file, froze the UI).
     MEDIA_LIST: async (msg: any) => {
         const path = msg?.data?.path
         if (!path) return
         try {
             const data = await requestMain(Main.READ_FOLDER, { path, depth: 0 })
-            const entries = data instanceof Map ? Array.from(data.values()) : Array.isArray(data) ? data : Object.values(data || {})
+            const raw: any[] = data instanceof Map ? Array.from(data.values()) : Array.isArray(data) ? data : Object.values(data || {})
+            const entries = raw.map((e: any) => {
+                const base = { isFolder: !!e?.isFolder, path: e?.path, name: e?.name }
+                if (e?.path === path) return { ...base, files: Array.isArray(e?.files) ? e.files : [] } // root: children to render
+                if (e?.isFolder) return base // subfolder: navigable, children fetched on open
+                return { ...base, thumbnailPath: e?.thumbnailPath || "" } // file: no stats
+            })
             msg.data = { path, entries }
             return msg
         } catch (err) {

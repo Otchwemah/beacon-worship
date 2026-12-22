@@ -1,29 +1,48 @@
 <script lang="ts">
     import { translate } from "../../util/helpers"
     import { send } from "../../util/socket"
-    import { mediaCache, mediaFoldersData, mediaListData, outData } from "../../util/stores"
+    import { mediaCache, mediaFoldersData, mediaFolderId, mediaListData, outData } from "../../util/stores"
     import { sortMediaItems, typeFromPath } from "../../util/media"
 
     // Beacon Worship — Media panel (tablet drawer tab + phone sheet).
-    // Folders are synced from the desktop's mediaFolders store; contents are read live
-    // from disk over MEDIA_LIST (the same Main.READ_FOLDER the desktop drawer uses).
+    //
+    // Layout mirrors the desktop Media drawer: on tablet the folder list lives in the
+    // drawer's LEFT nav pane (TabletDrawerNavigation) and this panel is the path bar +
+    // file grid. On phone (no side nav) folders render as a scrollable chip row.
+    //
+    // Contents are read live from disk over MEDIA_LIST (Main.READ_FOLDER, stats stripped
+    // desktop-side). The grid is windowed — only a slice of tiles mounts and it grows on
+    // scroll, so a folder with thousands of files can never freeze the drawer. Thumbnails
+    // are requested only for the mounted slice, once each.
     // Tap a file to send it to the output — API:play_media / API:play_audio.
 
     export let phone: boolean = false
 
     let stack: { path: string; name: string }[] = []
-    let selectedId = ""
+    let limit = 60
+    const PAGE = 60
+    let lastPath = ""
 
     $: folderList = Object.entries(mediaFoldersData || {})
         .map(([id, f]: any) => ({ id, name: f?.name || "Media", path: f?.path || "" }))
         .filter((f) => f.path)
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }))
 
-    $: if (!selectedId && folderList.length) {
-        selectedId = folderList[0].id
-        stack = [{ path: folderList[0].path, name: folderList[0].name }]
+    // Nav pane (and phone chips) select the root folder through mediaFolderId.
+    $: activeFolder = folderList.find((f) => f.id === $mediaFolderId) || folderList[0] || null
+    $: if (!$mediaFolderId && folderList.length) mediaFolderId.set(folderList[0].id)
+    $: if (activeFolder && (!stack.length || stack[0].path !== activeFolder.path)) {
+        stack = [{ path: activeFolder.path, name: activeFolder.name }]
     }
 
     $: current = stack.length ? stack[stack.length - 1] : null
+
+    // Reset the window + pending thumb set whenever the visible folder changes.
+    $: if (current?.path !== lastPath) {
+        lastPath = current?.path || ""
+        limit = PAGE
+        thumbRequested.clear()
+    }
 
     // Request whenever the visible path has no matching response yet.
     $: if (current && $mediaListData?.path !== current.path) {
@@ -36,12 +55,12 @@
     $: rootEntry = entries && rootPath ? entries.find((e: any) => e.path === rootPath) : null
     $: byPath = new Map((entries || []).map((e: any) => [e.path, e]))
     $: items = sortMediaItems(((rootEntry?.files || []) as string[]).map((p) => byPath.get(p)).filter(Boolean))
+    $: shownItems = items.slice(0, limit)
 
-    // Ask the desktop for thumbnails of image/video items. The Set prevents re-request storms:
-    // each landing thumbnail re-runs this block, but an in-flight path is only asked once.
+    // Thumbnails for the mounted slice only, once each (Set = no re-request storms).
     const thumbRequested = new Set<string>()
-    $: if (entries && items) {
-        items.forEach((item: any) => {
+    $: if (entries && shownItems) {
+        shownItems.forEach((item: any) => {
             if (!item?.isFolder && typeFromPath(item.path) !== "audio" && !$mediaCache?.[item.path] && !thumbRequested.has(item.path)) {
                 thumbRequested.add(item.path)
                 send("API:get_thumbnail", { path: item.path })
@@ -49,9 +68,13 @@
         })
     }
 
+    function onGridScroll(e: any) {
+        const el = e.currentTarget
+        if (el.scrollTop + el.clientHeight >= el.scrollHeight - 700 && limit < items.length) limit += PAGE
+    }
+
     function selectFolder(folder: { id: string; path: string; name: string }) {
-        selectedId = folder.id
-        stack = [{ path: folder.path, name: folder.name }]
+        mediaFolderId.set(folder.id)
     }
 
     function openFolder(item: any) {
@@ -90,11 +113,13 @@
 
 <div class="media" class:phone>
     {#if folderList.length}
-        <div class="folders" role="tablist">
-            {#each folderList as folder (folder.id)}
-                <button class="folder" class:active={selectedId === folder.id} on:click={() => selectFolder(folder)}>{folder.name}</button>
-            {/each}
-        </div>
+        {#if phone}
+            <div class="folders" role="tablist">
+                {#each folderList as folder (folder.id)}
+                    <button class="folder" class:active={activeFolder?.id === folder.id} on:click={() => selectFolder(folder)}>{folder.name}</button>
+                {/each}
+            </div>
+        {/if}
 
         {#if stack.length > 1}
             <div class="crumbs">
@@ -113,8 +138,8 @@
                 {/each}
             </div>
         {:else if items.length}
-            <div class="grid" class:phone>
-                {#each items as item (item.path)}
+            <div class="grid" class:phone on:scroll={onGridScroll}>
+                {#each shownItems as item (item.path)}
                     <button class="card" class:live={isLive(item)} on:click={() => (item.isFolder ? openFolder(item) : play(item))} title={item.name}>
                         <div class="frame">
                             {#if item.isFolder}
@@ -132,6 +157,9 @@
                     </button>
                 {/each}
             </div>
+            {#if limit < items.length}
+                <div class="more-hint">{shownItems.length} of {items.length} — scroll for more</div>
+            {/if}
         {:else}
             <div class="empty">
                 <div class="empty-icon">▣</div>
@@ -196,7 +224,7 @@
         display: flex;
         align-items: center;
         gap: 4px;
-        padding: 0 14px 10px;
+        padding: 10px 14px 8px;
         overflow-x: auto;
         scrollbar-width: none;
         flex-shrink: 0;
@@ -336,11 +364,20 @@
         padding: 7px 8px 9px;
     }
 
+    .more-hint {
+        flex: none;
+        text-align: center;
+        font-size: 11.5px;
+        color: #5a6172;
+        padding: 0 0 10px;
+    }
+
     .skel .shimmer {
         aspect-ratio: 16 / 10;
         background: #151821;
         position: relative;
         overflow: hidden;
+        border-radius: 14px 14px 0 0;
     }
     .shimmer::after {
         content: "";

@@ -114,6 +114,10 @@ export const DEFAULT_DICTIONARY = {
     clear: {
         all: "Clear all"
     },
+    hymns: {
+        folders: "Folders",
+        books: "Books"
+    },
     media: {
         play: "Play"
     },

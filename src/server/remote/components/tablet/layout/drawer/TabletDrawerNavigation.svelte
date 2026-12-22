@@ -2,7 +2,8 @@
     import Button from "../../../../../common/components/Button.svelte"
     import Icon from "../../../../../common/components/Icon.svelte"
     import { buildCategoryData, keysToID, sortByName, translate, type CategoryData } from "../../../../util/helpers"
-    import { _set, actions, actionTags, activeActionTagFilter, activeCategory, activeOverlayCategory, activeTemplateCategory, activeTimerTagFilter, activeVariableTagFilter, categories, collectionId, dictionary, functionsSubTab, openedScripture, overlayCategories, overlays, scriptures, shows, templateCategories, templates, timers, timerTags, variables, variableTags } from "../../../../util/stores"
+    import { _set, actions, actionTags, activeActionTagFilter, activeCategory, activeOverlayCategory, activeTemplateCategory, activeTimerTagFilter, activeVariableTagFilter, categories, collectionId, dictionary, functionsSubTab, hymnData, hymnSection, mediaFolderId, mediaFoldersData, openedScripture, overlayCategories, overlays, scriptures, shows, templateCategories, templates, timers, timerTags, variables, variableTags } from "../../../../util/stores"
+    import { isHymnDeck } from "../../../../util/hymns"
     import MaterialButton from "../../../MaterialButton.svelte"
     import CategoryListRenderer from "./CategoryListRenderer.svelte"
 
@@ -82,6 +83,39 @@
     function setCategory(catId: string) {
         _set("activeCategory", catId)
     }
+
+    // Hymns tab — left nav sections, mirroring the desktop HymnsTabs panel
+    // (All / Unlabeled + loaded folders + hymn books, with counts).
+    $: hymnNav = (() => {
+        if (id !== "hymns") return null
+        const catIds = ($hymnData?.categoryIds || []).filter(Boolean)
+        const lib = ($shows || []).filter((s: any) => !s.private && isHymnDeck(s, catIds))
+        const folderRows = Object.entries($hymnData?.folders || {})
+            .map(([fid, f]: any) => ({ id: fid, name: f?.name || "Folder", count: Array.isArray(f?.files) ? f.files.length : 0, categoryId: f?.categoryId || "" }))
+            .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }))
+        const deckIds = new Set<string>()
+        Object.values($hymnData?.folders || {}).forEach((f: any) => (f?.files || []).forEach((file: any) => file?.id && deckIds.add(file.id)))
+        lib.forEach((s: any) => s.id && deckIds.add(s.id))
+        const folderCatIds = new Set(folderRows.map((f) => f.categoryId))
+        const books = catIds
+            .filter((cid) => !folderCatIds.has(cid) && lib.some((s: any) => s.category === cid))
+            .map((cid) => ({ id: cid, name: $categories?.[cid]?.name || cid, count: lib.filter((s: any) => s.category === cid).length }))
+            .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }))
+        return {
+            total: deckIds.size,
+            unlabeled: lib.filter((s: any) => !s.category).length,
+            folderRows,
+            books
+        }
+    })()
+
+    // Media tab — folder list, mirroring the desktop Media drawer's left panel
+    $: mediaNavRows =
+        id === "media"
+            ? Object.entries($mediaFoldersData || {})
+                  .map(([fid, f]: any) => ({ id: fid, name: f?.name || "Media" }))
+                  .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }))
+            : []
 
     // Functions tab logic - only computed when functions tab is active
     $: actionsTagsOnly = id === "functions" ? Object.values($actions).map((a) => a.tags || []) : []
@@ -294,6 +328,71 @@
                     {/each}
                 </div>
             {/each}
+        </div>
+    {:else if id === "hymns" && hymnNav}
+        <div class="tabSection">
+            <div class="section">
+                <MaterialButton class="tab {$hymnSection === 'all' ? 'active' : ''}" on:click={() => hymnSection.set("all")} style="width: 100%; font-weight: normal; padding: 0.2em 0.8em;" isActive={$hymnSection === "all"} tab>
+                    <div style="max-width: 85%;" data-title={translate("category.all", $dictionary)}>
+                        <Icon id="all" size={1} white={$hymnSection === "all"} />
+                        <p style="margin: 5px;">{translate("category.all", $dictionary)}</p>
+                    </div>
+                    <span class="count">{hymnNav.total}</span>
+                </MaterialButton>
+                {#if hymnNav.unlabeled || $hymnSection === "unlabeled"}
+                    <MaterialButton class="tab {$hymnSection === 'unlabeled' ? 'active' : ''}" on:click={() => hymnSection.set("unlabeled")} style="width: 100%; font-weight: normal; padding: 0.2em 0.8em;" isActive={$hymnSection === "unlabeled"} tab>
+                        <div style="max-width: 85%;" data-title={translate("category.unlabeled", $dictionary)}>
+                            <Icon id="noIcon" size={1} white={$hymnSection === "unlabeled"} />
+                            <p style="margin: 5px;">{translate("category.unlabeled", $dictionary)}</p>
+                        </div>
+                        <span class="count">{hymnNav.unlabeled}</span>
+                    </MaterialButton>
+                {/if}
+            </div>
+            {#if hymnNav.folderRows.length}
+                <div class="section">
+                    <div class="title">{translate("hymns.folders", $dictionary) || "Folders"}</div>
+                    {#each hymnNav.folderRows as folder (folder.id)}
+                        <MaterialButton class="tab {$hymnSection === 'folder:' + folder.id ? 'active' : ''}" on:click={() => hymnSection.set(`folder:${folder.id}`)} style="width: 100%; font-weight: normal; padding: 0.2em 0.8em;" isActive={$hymnSection === `folder:${folder.id}`} tab>
+                            <div style="max-width: 85%;" data-title={folder.name}>
+                                <Icon id="folder" size={1} white={$hymnSection === `folder:${folder.id}`} />
+                                <p style="margin: 5px;">{folder.name}</p>
+                            </div>
+                            <span class="count">{folder.count}</span>
+                        </MaterialButton>
+                    {/each}
+                </div>
+            {/if}
+            {#if hymnNav.books.length}
+                <div class="section">
+                    <div class="title">{translate("hymns.books", $dictionary) || "Books"}</div>
+                    {#each hymnNav.books as book (book.id)}
+                        <MaterialButton class="tab {$hymnSection === book.id ? 'active' : ''}" on:click={() => hymnSection.set(book.id)} style="width: 100%; font-weight: normal; padding: 0.2em 0.8em;" isActive={$hymnSection === book.id} tab>
+                            <div style="max-width: 85%;" data-title={book.name}>
+                                <Icon id="hymns" size={1} white={$hymnSection === book.id} />
+                                <p style="margin: 5px;">{book.name}</p>
+                            </div>
+                            <span class="count">{book.count}</span>
+                        </MaterialButton>
+                    {/each}
+                </div>
+            {/if}
+        </div>
+    {:else if id === "media"}
+        <div class="tabSection">
+            <div class="section">
+                {#each mediaNavRows as folder (folder.id)}
+                    <MaterialButton class="tab {$mediaFolderId === folder.id ? 'active' : ''}" on:click={() => mediaFolderId.set(folder.id)} style="width: 100%; font-weight: normal; padding: 0.2em 0.8em;" isActive={$mediaFolderId === folder.id} tab>
+                        <div style="max-width: 85%;" data-title={folder.name}>
+                            <Icon id="folder" size={1} white={$mediaFolderId === folder.id} />
+                            <p style="margin: 5px;">{folder.name}</p>
+                        </div>
+                    </MaterialButton>
+                {/each}
+                {#if !mediaNavRows.length}
+                    <div class="title" style="opacity: 0.5;">No media folders on the desktop yet</div>
+                {/if}
+            </div>
         </div>
     {:else}
         <!-- Other tabs - simple placeholder -->

@@ -1,30 +1,48 @@
 <script lang="ts">
     import { translate } from "../../util/helpers"
     import { send } from "../../util/socket"
-    import { categories, dictionary, hymnData, mediaCache, outData, shows } from "../../util/stores"
+    import { categories, dictionary, hymnData, hymnSection, mediaCache, outData, shows } from "../../util/stores"
     import { getHymnNumber, isHymnDeck, searchHymnDecks, sortHymnDecks } from "../../util/hymns"
 
     // Beacon Worship — Hymns panel (tablet drawer tab + phone sheet).
-    // Sections: All / Unlabeled / Books (marked hymn categories) / Folders (loaded .pptx
-    // folders). Tap a deck to send it live — PRESENT_HYMN runs the desktop's own
-    // presentDeck flow (folder hymns are converted on demand, exactly like a desktop click).
+    //
+    // Layout mirrors the main app: on tablet the sections (All / Unlabeled / Folders /
+    // Books) live in the drawer's LEFT nav pane (TabletDrawerNavigation) and this panel
+    // is just the grid + search, like the desktop's Hymns drawer. On phone (no side nav)
+    // the same sections render as a scrollable chip row.
+    //
+    // The grid is windowed: only a slice of tiles is mounted and it grows on scroll —
+    // mounting thousands of tiles at once is what froze the drawer.
 
     export let phone: boolean = false
 
     let search = ""
-    let section = "all"
+    let limit = 120
+    const PAGE = 120
 
     $: categoryIds = ($hymnData?.categoryIds || []).filter(Boolean)
     $: folders = Object.values($hymnData?.folders || {}) as any[]
+    $: section = $hymnSection || "all"
+
+    // Reset the window whenever the result set changes (section switch or keystroke).
+    let resultKey = ""
+    $: {
+        const key = section + "|" + search
+        if (key !== resultKey) {
+            resultKey = key
+            limit = PAGE
+        }
+    }
 
     // Library decks = shows that classify as hymns. Folder decks = indexed .pptx stubs
-    // (not shows yet). Same id after conversion, so library wins on merge.
+    // (not shows yet); the same id exists as a show once converted — library wins on merge.
     $: libraryDecks = ($shows || []).filter((s: any) => isHymnDeck(s, categoryIds))
     $: folderDecks = folders.flatMap((f: any) =>
         (f?.files || []).map((file: any) => ({
             id: file.id,
             name: file.name,
             category: f.categoryId || null,
+            folderId: f.id,
             origin: "powerpoint",
             thumbnail: file.thumbnail,
             preview: file.preview,
@@ -38,17 +56,57 @@
         return Array.from(byId.values())
     })()
 
-    $: baseDecks = section === "all" ? mergedAll : section === "unlabeled" ? libraryDecks.filter((s: any) => !s.category) : section.startsWith("folder:") ? mergedAll.filter((s: any) => s.category === section.slice("folder:".length)) : libraryDecks.filter((s: any) => s.category === section)
+    $: baseDecks = (() => {
+        if (section === "all") return mergedAll
+        if (section === "unlabeled") return libraryDecks.filter((s: any) => !s.category)
+        if (section.startsWith("folder:")) {
+            const folder = folders.find((f: any) => f.id === section.slice("folder:".length))
+            if (!folder) return []
+            const seen = new Set<string>()
+            const out: any[] = []
+            folderDecks
+                .filter((d: any) => d.folderId === folder.id)
+                .forEach((d: any) => {
+                    if (d.id && !seen.has(d.id)) {
+                        seen.add(d.id)
+                        out.push(d)
+                    }
+                })
+            libraryDecks
+                .filter((s: any) => s.category === folder.categoryId)
+                .forEach((s: any) => {
+                    if (s.id && !seen.has(s.id)) {
+                        seen.add(s.id)
+                        out.push(s)
+                    }
+                })
+            return out
+        }
+        return libraryDecks.filter((s: any) => s.category === section)
+    })()
 
     $: visibleDecks = sortHymnDecks(searchHymnDecks(baseDecks, search))
+    $: shownDecks = visibleDecks.slice(0, limit)
 
-    // Books = marked hymn categories that actually have decks (in marked order).
-    $: bookSections = categoryIds.map((id: string) => ({ id, name: $categories?.[id]?.name || id })).filter((b: any) => libraryDecks.some((s: any) => s.category === b.id))
-
-    $: hasUnlabeled = libraryDecks.some((s: any) => !s.category)
+    // Phone chip row — same sections as the tablet's left nav pane.
+    $: sectionChips = (() => {
+        const chips: { id: string; label: string }[] = [{ id: "all", label: translate("category.all", $dictionary) || "All" }]
+        const unlabeledCount = libraryDecks.filter((s: any) => !s.category).length
+        if (unlabeledCount) chips.push({ id: "unlabeled", label: translate("category.unlabeled", $dictionary) || "Unlabeled" })
+        folders.forEach((f: any) => chips.push({ id: `folder:${f.id}`, label: f.name || "Folder" }))
+        categoryIds.forEach((cid: string) => {
+            if (libraryDecks.some((s: any) => s.category === cid)) chips.push({ id: cid, label: $categories?.[cid]?.name || cid })
+        })
+        return chips
+    })()
 
     function selectSection(id: string) {
-        section = id
+        hymnSection.set(id)
+    }
+
+    function onGridScroll(e: any) {
+        const el = e.currentTarget
+        if (el.scrollTop + el.clientHeight >= el.scrollHeight - 700 && limit < visibleDecks.length) limit += PAGE
     }
 
     function goLive(deck: any) {
@@ -67,12 +125,10 @@
         return ""
     }
 
-    // Ask the desktop for filesystem thumbnails (deck thumbnail = fs path, not a data URL).
-    // The Set keeps re-runs of this block (triggered by other thumbnails landing) from
-    // re-requesting the same path while its first request is still in flight.
+    // Ask the desktop for filesystem thumbnails — only for the mounted slice, once each.
     const thumbRequested = new Set<string>()
     $: {
-        visibleDecks.forEach((deck: any) => {
+        shownDecks.forEach((deck: any) => {
             const path = deck?.thumbnail
             if (path && typeof path === "string" && !path.startsWith("data:") && !$mediaCache?.[path] && !thumbRequested.has(path)) {
                 thumbRequested.add(path)
@@ -94,22 +150,17 @@
         <input class="search" type="text" placeholder={translate("variables.search", $dictionary) || "Search"} bind:value={search} />
     </div>
 
-    <div class="sections" role="tablist">
-        <button class="sec" class:active={section === "all"} on:click={() => selectSection("all")}>All</button>
-        {#if hasUnlabeled}
-            <button class="sec" class:active={section === "unlabeled"} on:click={() => selectSection("unlabeled")}>Unlabeled</button>
-        {/if}
-        {#each bookSections as book (book.id)}
-            <button class="sec" class:active={section === book.id} on:click={() => selectSection(book.id)}>{book.name}</button>
-        {/each}
-        {#each folders as folder (folder.id)}
-            <button class="sec" class:active={section === `folder:${folder.id}`} on:click={() => selectSection(`folder:${folder.id}`)}>{folder.name || "Folder"}</button>
-        {/each}
-    </div>
+    {#if phone}
+        <div class="sections" role="tablist">
+            {#each sectionChips as chip (chip.id)}
+                <button class="sec" class:active={section === chip.id} on:click={() => selectSection(chip.id)}>{chip.label}</button>
+            {/each}
+        </div>
+    {/if}
 
-    {#if visibleDecks.length}
-        <div class="grid" class:phone>
-            {#each visibleDecks as deck (deck.id)}
+    {#if shownDecks.length}
+        <div class="grid" class:phone on:scroll={onGridScroll}>
+            {#each shownDecks as deck (deck.id)}
                 <button class="deck" class:live={isLive(deck)} on:click={() => goLive(deck)} title={deck.name}>
                     <div class="thumb">
                         {#if previewSrc(deck)}
@@ -125,6 +176,9 @@
                 </button>
             {/each}
         </div>
+        {#if limit < visibleDecks.length}
+            <div class="more-hint">{shownDecks.length} of {visibleDecks.length} — scroll for more</div>
+        {/if}
     {:else}
         <div class="empty">
             <div class="empty-icon">♪</div>
@@ -153,6 +207,7 @@
 
     .top {
         padding: 12px 14px 8px;
+        flex: none;
     }
 
     .search {
@@ -177,7 +232,7 @@
         display: flex;
         gap: 8px;
         overflow-x: auto;
-        padding: 4px 14px 12px;
+        padding: 0 14px 12px;
         scrollbar-width: none;
         flex-shrink: 0;
     }
@@ -298,6 +353,14 @@
     .phone .name {
         font-size: 12px;
         padding: 7px 8px 9px;
+    }
+
+    .more-hint {
+        flex: none;
+        text-align: center;
+        font-size: 11.5px;
+        color: #5a6172;
+        padding: 0 0 10px;
     }
 
     .empty {

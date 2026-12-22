@@ -102,6 +102,9 @@ export let mediaCache: Writable<any> = writable({})
 export let hymnData: Writable<{ categoryIds: string[]; folders: { [key: string]: any } }> = writable({ categoryIds: [], folders: {} })
 export let mediaFoldersData: Writable<{ [key: string]: any }> = writable({})
 export let mediaListData: Writable<{ path: string | string[]; entries: any[] } | null> = writable(null)
+// Drawer nav selection — mirrors the main app's left panel (sections / folders)
+export let hymnSection: Writable<string> = writable("all") // "all" | "unlabeled" | "folder:<id>" | <categoryId>
+export let mediaFolderId: Writable<string> = writable("")
 export let textCache: Writable<any> = writable({})
 export let groupsCache: Writable<any> = writable({})
 export let scriptureCache: Writable<{ [key: string]: Bible }> = writable({})
@@ -167,6 +170,8 @@ export const _ = {
     hymnData,
     mediaFoldersData,
     mediaListData,
+    hymnSection,
+    mediaFolderId,
     textCache,
     groupsCache,
     scriptureCache,

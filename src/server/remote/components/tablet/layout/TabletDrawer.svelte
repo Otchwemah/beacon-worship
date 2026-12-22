@@ -47,7 +47,7 @@
     </div>
 
     <div class="content">
-        {#if $activeDrawerTab !== "audio" && $activeDrawerTab !== "hymns" && $activeDrawerTab !== "media"}
+        {#if $activeDrawerTab !== "audio"}
             <div class="nav-pane">
                 <TabletDrawerNavigation id={$activeDrawerTab} />
             </div>
