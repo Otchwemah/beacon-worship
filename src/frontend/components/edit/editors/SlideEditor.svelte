@@ -9,6 +9,7 @@
     import { slideHasAction } from "../../actions/actions"
     import MediaLoader from "../../drawer/media/MediaLoader.svelte"
     import Icon from "../../helpers/Icon.svelte"
+    import LazyLoad from "../../helpers/LazyLoad.svelte"
     import T from "../../helpers/T.svelte"
     import { history } from "../../helpers/history"
     import { getExtension, getMedia, getMediaFileFromClipboard, getMediaLayerType, getMediaStyle, getMediaType, getThumbnailPath, mediaSize } from "../../helpers/media"
@@ -29,7 +30,6 @@
     import DropArea from "../../system/DropArea.svelte"
     import Resizeable from "../../system/Resizeable.svelte"
     import Snaplines from "../../system/Snaplines.svelte"
-    import Timeline from "../../timeline/Timeline.svelte"
     import EditHeader from "../EditHeader.svelte"
     import Editbox from "../editbox/Editbox.svelte"
     import { getShowChords, getUsedChords } from "../scripts/chords"
@@ -448,7 +448,7 @@
 
         <Resizeable id="slide_timeline" side="bottom" maxWidth={DEFAULT_WIDTH} minWidth={40}>
             {#key currentShowId + "-" + $activeEdit.slide}
-                <Timeline type="slide" isClosed={$resized.slide_timeline <= 40} />
+                <LazyLoad component={() => import("../../timeline/Timeline.svelte")} show type="slide" isClosed={$resized.slide_timeline <= 40} />
             {/key}
         </Resizeable>
     {/if}

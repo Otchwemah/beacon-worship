@@ -4,13 +4,13 @@
     import Capture from "../drawer/live/Capture.svelte"
     import NdiStream from "../drawer/live/NDIStream.svelte"
     import { createGlobalTimerFromLocalTimer } from "../drawer/timers/timers"
+    import LazyLoad from "../helpers/LazyLoad.svelte"
     import { setOutput } from "../helpers/output"
     import HoverButton from "../inputs/HoverButton.svelte"
     import Splash from "../main/Splash.svelte"
     import Camera from "../output/Camera.svelte"
     import Layouts from "../slide/Layouts.svelte"
     import Resizeable from "../system/Resizeable.svelte"
-    import Timeline from "../timeline/Timeline.svelte"
     import AudioPreview from "./AudioPreview.svelte"
     import EffectPreview from "./effect/EffectPreview.svelte"
     import FolderShow from "./folder/FolderShow.svelte"
@@ -138,7 +138,7 @@
             <Resizeable id="timeline" side="bottom" maxWidth={DEFAULT_WIDTH} minWidth={40}>
                 {#key $activeShow || layoutId}
                     <!-- || !$special.timelineActive -->
-                    <Timeline type="show" isClosed={$resized.timeline <= 40} />
+                    <LazyLoad component={() => import("../timeline/Timeline.svelte")} show type="show" isClosed={$resized.timeline <= 40} />
                 {/key}
             </Resizeable>
         {/if}

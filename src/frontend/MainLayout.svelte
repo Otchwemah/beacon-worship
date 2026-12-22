@@ -1,20 +1,12 @@
 <script lang="ts">
-    import AiPanel from "./ai/components/panel/AiPanel.svelte"
     import { customActionActivation } from "./components/actions/actions"
-    import DrawTabs from "./components/draw/DrawTabs.svelte"
-    import Navigation from "./components/edit/Navigation.svelte"
     import LazyLoad from "./components/helpers/LazyLoad.svelte"
     import ProfileChangerMenu from "./components/main/ProfileChangerMenu.svelte"
     import Tipbar from "./components/main/Tipbar.svelte"
     import Top from "./components/main/Top.svelte"
     import Preview from "./components/output/preview/Preview.svelte"
-    import SettingsTabs from "./components/settings/SettingsTabs.svelte"
-    import Projects from "./components/show/Projects.svelte"
     import Show from "./components/show/Show.svelte"
-    import ShowTools from "./components/show/ShowTools.svelte"
-    import StageLayouts from "./components/stage/StageLayouts.svelte"
     import Resizeable from "./components/system/Resizeable.svelte"
-    import Timeline from "./components/timeline/Timeline.svelte"
     import { activeEdit, activePage, activeProfile, activeProject, activeShow, activeStage, ai, currentWindow, editMode, focusMode, loaded, os, projectView, resized, showChangeProfileMenu, showsCache, special } from "./stores"
     import { DEFAULT_WIDTH } from "./utils/common"
 
@@ -41,16 +33,16 @@
             <div class="left">
                 {#if page === "show"}
                     {#key $activeProfile}
-                        <Projects />
+                        <LazyLoad component={() => import("./components/show/Projects.svelte")} show />
                     {/key}
                 {:else if page === "edit"}
-                    <Navigation />
+                    <LazyLoad component={() => import("./components/edit/Navigation.svelte")} show />
                 {:else if page === "stage"}
-                    <StageLayouts />
+                    <LazyLoad component={() => import("./components/stage/StageLayouts.svelte")} show />
                 {:else if page === "draw"}
-                    <DrawTabs />
+                    <LazyLoad component={() => import("./components/draw/DrawTabs.svelte")} show />
                 {:else if page === "settings"}
-                    <SettingsTabs />
+                    <LazyLoad component={() => import("./components/settings/SettingsTabs.svelte")} show />
                 {/if}
             </div>
         </Resizeable>
@@ -78,7 +70,7 @@
                 <Preview />
                 {#if page === "show"}
                     {#if $activeShow && ($activeShow.type === "show" || $activeShow.type === undefined) && !$focusMode}
-                        <ShowTools />
+                        <LazyLoad component={() => import("./components/show/ShowTools.svelte")} show />
                     {/if}
                 {:else if page === "edit"}
                     {#if $activeEdit.type === "media" || $activeEdit.type === "camera"}
@@ -106,7 +98,7 @@
 
                 <!-- Beacon Worship: persistent, non-modal Local AI panel (never a dialog/popup) -->
                 {#if $ai.enabled}
-                    <AiPanel />
+                    <LazyLoad component={() => import("./ai/components/panel/AiPanel.svelte")} show />
                 {/if}
             </div>
         </Resizeable>
@@ -115,7 +107,7 @@
     {#if page === "show" && $special.projectTimelineActive && $activeProject && !$projectView}
         <Resizeable id="project_timeline" side="bottom" maxWidth={DEFAULT_WIDTH} minWidth={40}>
             {#key $activeProject}
-                <Timeline type="project" isClosed={$resized.project_timeline <= 40} />
+                <LazyLoad component={() => import("./components/timeline/Timeline.svelte")} show type="project" isClosed={$resized.project_timeline <= 40} />
             {/key}
         </Resizeable>
     {/if}

@@ -12,5 +12,6 @@
 </script>
 
 {#if loadedComponent}
-    <svelte:component this={loadedComponent} />
+    <!-- extra props (e.g. Timeline's type/isClosed) pass through to the loaded component -->
+    <svelte:component this={loadedComponent} {...$$restProps} />
 {/if}
