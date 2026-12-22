@@ -12,6 +12,22 @@ export interface Point {
 
 export const DESIGN_MIN_SIZE = 8
 
+/**
+ * Effective hit box: lines (h≈0) and thin shapes stay grabbable.
+ * The box expands symmetrically around the original.
+ */
+export function hitBox(el: Pick<DesignElement, "x" | "y" | "w" | "h" | "rotation">): { x: number; y: number; w: number; h: number; rotation: number } {
+    const minW = Math.max(el.w, 12)
+    const minH = Math.max(el.h, 12)
+    return {
+        x: el.x - (minW - el.w) / 2,
+        y: el.y - (minH - el.h) / 2,
+        w: minW,
+        h: minH,
+        rotation: el.rotation
+    }
+}
+
 export function degToRad(deg: number): number {
     return (deg * Math.PI) / 180
 }
@@ -36,15 +52,17 @@ export function elementCorners(el: Pick<DesignElement, "x" | "y" | "w" | "h" | "
 
 /** Un-rotate a document point into the element's local (axis-aligned) frame. */
 export function toLocalPoint(px: number, py: number, el: Pick<DesignElement, "x" | "y" | "w" | "h" | "rotation">): Point {
-    const cx = el.x + el.w / 2
-    const cy = el.y + el.h / 2
+    const box = hitBox(el)
+    const cx = box.x + box.w / 2
+    const cy = box.y + box.h / 2
     return rotatePoint(px, py, cx, cy, -el.rotation)
 }
 
-/** Hit test a document point against an element box (rotation-aware). */
+/** Hit test a document point against an element box (rotation-aware, thin boxes padded). */
 export function pointInElement(px: number, py: number, el: Pick<DesignElement, "x" | "y" | "w" | "h" | "rotation">): boolean {
+    const box = hitBox(el)
     const local = toLocalPoint(px, py, el)
-    return local.x >= el.x && local.x <= el.x + el.w && local.y >= el.y && local.y <= el.y + el.h
+    return local.x >= box.x && local.x <= box.x + box.w && local.y >= box.y && local.y <= box.y + box.h
 }
 
 /** Topmost element under the point (elements render last = on top). Hidden elements are skipped. */
@@ -60,7 +78,7 @@ export function hitTest(elements: DesignElement[], px: number, py: number): Desi
 /** Which resize handle (if any) sits under the point, in screen-agnostic doc space. Handles are padded by `pad` doc units. */
 export function hitHandle(el: DesignElement, px: number, py: number, pad: number): ResizeHandle | null {
     const local = toLocalPoint(px, py, el)
-    const { x, y, w, h } = el
+    const { x, y, w, h } = hitBox(el)
     const midX = x + w / 2
     const midY = y + h / 2
     const near = (ax: number, ay: number) => Math.abs(local.x - ax) <= pad && Math.abs(local.y - ay) <= pad

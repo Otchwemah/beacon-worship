@@ -2,8 +2,8 @@
     import { onDestroy, onMount } from "svelte"
     import { DESIGN_CANVAS_SIZES, type DesignDoc } from "../../../../types/Design"
     import { duplicateDesign, exportDesign, goLiveDesign, insertDesignAsShow, removeDesign } from "../../../design/actions"
-    import { designThumb } from "../../../design/render"
     import { designsList, openDesignEditor, refreshDesigns } from "../../../design/store"
+    import { ensureTemplatePreviews, type TemplatePreview } from "../../../design/templatePreviews"
     import { blankDesign, designTemplates, instantiateTemplate, type DesignTemplate, type DesignTemplateCategory } from "../../../design/templates"
     import { newToast } from "../../../utils/common"
     import Icon from "../../helpers/Icon.svelte"
@@ -13,35 +13,18 @@
 
     export let searchValue = ""
 
-    // Module-level cache: survives drawer re-mounts while the app runs.
-    const templatePreviewCache: Record<string, { thumb: string; ratio: string }> = {}
-
-    let templatePreviews: Record<string, { thumb: string; ratio: string }> = { ...templatePreviewCache }
+    let templatePreviews: Record<string, TemplatePreview> = {}
     let confirmDeleteId = ""
     let confirmTimer: ReturnType<typeof setTimeout> | null = null
 
     onMount(async () => {
         await refreshDesigns()
-        buildTemplatePreviews()
+        templatePreviews = await ensureTemplatePreviews()
     })
 
     onDestroy(() => {
         if (confirmTimer) clearTimeout(confirmTimer)
     })
-
-    async function buildTemplatePreviews() {
-        for (const template of designTemplates) {
-            if (templatePreviewCache[template.id]) continue
-            try {
-                const doc = template.make()
-                const thumb = await designThumb(doc, 420)
-                templatePreviewCache[template.id] = { thumb, ratio: `${doc.width}/${doc.height}` }
-            } catch {
-                // Preview generation is cosmetic — skip on failure.
-            }
-        }
-        templatePreviews = { ...templatePreviewCache }
-    }
 
     $: query = searchValue.trim().toLowerCase()
     $: filteredDesigns = $designsList.filter((design) => !query || design.name.toLowerCase().includes(query))

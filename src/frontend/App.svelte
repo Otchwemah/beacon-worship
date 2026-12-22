@@ -4,6 +4,7 @@
     import ContextMenu from "./components/context/ContextMenu.svelte"
     import Pdf from "./components/export/Pdf.svelte"
     import Guide from "./components/guide/Guide.svelte"
+    import LazyLoad from "./components/helpers/LazyLoad.svelte"
     import { getReadableTextColor } from "./components/helpers/color"
     import { getBlending } from "./components/helpers/output"
     import { checkTimers, startEventTimer, startTimer } from "./components/helpers/timerTick"
@@ -19,6 +20,7 @@
     import QuickSearch from "./components/quicksearch/QuickSearch.svelte"
     import Center from "./components/system/Center.svelte"
     import { activeProfile, activeTimers, closeAd, currentWindow, disabledServers, events, language, loaded, localeDirection, os, outputDisplay, outputs, profiles, special, theme, themes, timers } from "./stores"
+    import { designDoc } from "./design/store"
     import { focusArea, logerror, mainClick, toggleRemoteStream } from "./utils/common"
     import { shouldApplyLiquidGlass } from "./utils/liquidGlass"
     import { keydown } from "./utils/shortcuts"
@@ -94,6 +96,9 @@
             <Recorder />
             <Guide />
             <ProgressPanel />
+
+            <!-- Beacon Worship: Design editor loads on first open -->
+            <LazyLoad component={() => import("./components/design/DesignEditor.svelte")} show={!!$designDoc} />
 
             <MainLayout />
 

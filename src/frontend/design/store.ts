@@ -14,6 +14,8 @@ export const designSelection = writable<string[]>([])
 export const designTool = writable<DesignTool>("select")
 /** 0 = fit to screen; otherwise zoom factor. */
 export const designZoom = writable<number>(0)
+/** The zoom actually applied (fit resolved) — written by the canvas, read by the toolbar. */
+export const designZoomEffective = writable<number>(1)
 export const designLeftPanel = writable<"elements" | "templates" | "layers">("elements")
 export const designUndoDepth = writable(0)
 export const designRedoDepth = writable(0)
@@ -44,6 +46,12 @@ function pushUndo(snapshot: DesignDoc) {
     if (undoStack.length > UNDO_LIMIT) undoStack.shift()
     redoStack = []
     setDepths()
+}
+
+/** Record the current document as an undo step (for gestures that mutate with history:false). */
+export function recordUndo(): void {
+    const current = get(designDoc)
+    if (current) pushUndo(structuredClone(current))
 }
 
 /** Apply a mutation to the open document. By default records an undo step. */
