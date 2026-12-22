@@ -142,7 +142,8 @@
         else setOutput("background", { name: item.name, id: item.id, cameraGroup: item.group || item.cameraGroup, type })
     }
 
-    let onlineTab = $drawerTabsData.media?.openedSubSubTab?.online || "youtube"
+    // Migrate stored Canva tab selection to the Design tab.
+    let onlineTab = $drawerTabsData.media?.openedSubSubTab?.online === "canva" ? "design" : $drawerTabsData.media?.openedSubSubTab?.online || "youtube"
     $: if (active === "online" && onlineTab === "pixabay" && (searchValue !== null || activeView)) loadFilesAsync()
     $: if (active === "online" && onlineTab === "unsplash" && (searchValue !== null || activeView)) loadFilesAsync()
 

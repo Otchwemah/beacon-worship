@@ -145,6 +145,14 @@ export function duplicateSelection(): void {
 // ---------- editor lifecycle ----------
 
 export function openDesignEditor(doc: DesignDoc): void {
+    const previous = get(designDoc)
+    // Flush any pending autosave of the document being replaced.
+    if (autosaveTimer) {
+        clearTimeout(autosaveTimer)
+        autosaveTimer = null
+    }
+    if (previous && previous.id !== doc.id) void persistDoc(previous)
+
     undoStack = []
     redoStack = []
     setDepths()
@@ -173,10 +181,7 @@ function scheduleAutosave(): void {
     }, AUTOSAVE_DELAY)
 }
 
-/** Persist the open document (with a fresh thumbnail) and refresh the gallery list. */
-export async function saveDesignNow(): Promise<void> {
-    const doc = get(designDoc)
-    if (!doc) return
+async function persistDoc(doc: DesignDoc): Promise<void> {
     try {
         const thumb = await designThumb(doc, 480).catch(() => undefined)
         await requestMain(Main.DESIGN_SAVE, { ...doc, thumb })
@@ -184,4 +189,11 @@ export async function saveDesignNow(): Promise<void> {
     } catch (error) {
         console.error("Failed to save design:", error)
     }
+}
+
+/** Persist the open document (with a fresh thumbnail) and refresh the gallery list. */
+export async function saveDesignNow(): Promise<void> {
+    const doc = get(designDoc)
+    if (!doc) return
+    await persistDoc(doc)
 }

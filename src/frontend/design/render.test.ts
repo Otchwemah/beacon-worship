@@ -107,12 +107,15 @@ describe("wrapText", () => {
 })
 
 describe("linearGradientPoints", () => {
-    it("spans the box on the requested axis", () => {
-        const horizontal = linearGradientPoints(100, 50, 0)
-        expect(horizontal.x0).toBeCloseTo(0, 5)
-        expect(horizontal.x1).toBeCloseTo(100, 5)
-        const vertical = linearGradientPoints(100, 50, 90)
-        expect(vertical.y0).toBeCloseTo(0, 5)
-        expect(vertical.y1).toBeCloseTo(50, 5)
+    it("follows CSS angle semantics (0deg = to top,90deg = to right)", () => {
+        const toTop = linearGradientPoints(100, 50, 0)
+        expect(toTop.x0).toBeCloseTo(50, 5)
+        expect(toTop.y0).toBeCloseTo(50, 5) // starts at the bottom
+        expect(toTop.y1).toBeCloseTo(0, 5) // ends at the top
+
+        const toRight = linearGradientPoints(100, 50, 90)
+        expect(toRight.x0).toBeCloseTo(0, 5)
+        expect(toRight.x1).toBeCloseTo(100, 5)
+        expect(toRight.y0).toBeCloseTo(25, 5)
     })
 })

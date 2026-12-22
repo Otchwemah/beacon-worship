@@ -11,17 +11,22 @@ export interface RenderOptions {
     background?: boolean
 }
 
+/**
+ * Gradient line for CSS linear-gradient angle semantics (0deg = to top, 90deg = to right),
+ * so exported images match the editor preview exactly.
+ */
 export function linearGradientPoints(width: number, height: number, angleDeg: number): { x0: number; y0: number; x1: number; y1: number } {
     const rad = ((angleDeg % 360) * Math.PI) / 180
+    const dx = Math.sin(rad)
+    const dy = -Math.cos(rad)
     const cx = width / 2
     const cy = height / 2
-    // Project the box onto the gradient axis so corners map to 0..1.
-    const len = Math.abs(width * Math.cos(rad)) + Math.abs(height * Math.sin(rad))
+    const len = Math.abs(width * dx) + Math.abs(height * dy)
     return {
-        x0: cx - (Math.cos(rad) * len) / 2,
-        y0: cy - (Math.sin(rad) * len) / 2,
-        x1: cx + (Math.cos(rad) * len) / 2,
-        y1: cy + (Math.sin(rad) * len) / 2
+        x0: cx - (dx * len) / 2,
+        y0: cy - (dy * len) / 2,
+        x1: cx + (dx * len) / 2,
+        y1: cy + (dy * len) / 2
     }
 }
 

@@ -50,13 +50,16 @@
     }
 
     function backgroundStyle(bg: DesignBackground | undefined): string {
-        if (!bg) return "background:#ffffff;"
+        // Transparent canvas → checkerboard so lower thirds read correctly.
+        const checker = "background:repeating-conic-gradient(#d9d9d9 0% 25%, #ffffff 0% 50%) 0 0 / 24px 24px;"
+        if (!bg) return checker
         if (bg.image) return `background-image:url("${bg.image}");background-size:${bg.imageFit === "contain" ? "contain" : "cover"};background-position:center;background-repeat:no-repeat;${bg.color ? `background-color:${bg.color};` : ""}`
         if (bg.gradient?.stops?.length) {
             const stops = bg.gradient.stops.map((s) => `${s.color} ${Math.round(Math.min(1, Math.max(0, s.pos)) * 100)}%`).join(",")
             return `background:linear-gradient(${bg.gradient.angle ?? 180}deg,${stops});`
         }
-        return `background:${bg.color || "#ffffff"};`
+        if (bg.color) return `background:${bg.color};`
+        return checker
     }
 
     function textStyle(el: DesignElement): string {
