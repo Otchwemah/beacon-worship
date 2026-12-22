@@ -233,6 +233,37 @@ function drawShapeElement(ctx: CanvasRenderingContext2D, el: DesignElement) {
             ctx.lineWidth = el.strokeWidth
             ctx.stroke()
         }
+    } else if (el.type === "triangle" || el.type === "star") {
+        ctx.beginPath()
+        if (el.type === "triangle") {
+            ctx.moveTo(el.x + el.w / 2, el.y)
+            ctx.lineTo(el.x, el.y + el.h)
+            ctx.lineTo(el.x + el.w, el.y + el.h)
+            ctx.closePath()
+        } else {
+            const cx = el.x + el.w / 2
+            const cy = el.y + el.h / 2
+            const rx = el.w / 2
+            const ry = el.h / 2
+            for (let i = 0; i < 10; i++) {
+                const r = i % 2 === 0 ? 1 : 0.46
+                const a = -Math.PI / 2 + (i * Math.PI) / 5
+                const px = cx + Math.cos(a) * rx * r
+                const py = cy + Math.sin(a) * ry * r
+                if (i === 0) ctx.moveTo(px, py)
+                else ctx.lineTo(px, py)
+            }
+            ctx.closePath()
+        }
+        if (el.fill && el.fill !== "transparent") {
+            ctx.fillStyle = el.fill
+            ctx.fill()
+        }
+        if (el.stroke && el.strokeWidth) {
+            ctx.strokeStyle = el.stroke
+            ctx.lineWidth = el.strokeWidth
+            ctx.stroke()
+        }
     } else if (el.type === "line") {
         ctx.beginPath()
         ctx.moveTo(el.x, el.y + el.h / 2)
@@ -293,7 +324,8 @@ export async function drawDesign(ctx: CanvasRenderingContext2D, doc: DesignDoc, 
 }
 
 /** Render a design to a dataURL. */
-export async function designToDataURL(doc: DesignDoc, options: RenderOptions & { format?: "image/png" | "image/jpeg"; quality?: number } = {}): Promise<string> {
+/** Render a design to a dataURL. `backdrop` paints the editor's soft blur behind transparent designs (thumbnails only — never real exports). */
+export async function designToDataURL(doc: DesignDoc, options: RenderOptions & { format?: "image/png" | "image/jpeg"; quality?: number; backdrop?: boolean } = {}): Promise<string> {
     const scale = options.scale ?? 1
     const canvas = document.createElement("canvas")
     canvas.width = Math.max(1, Math.round(doc.width * scale))
@@ -304,6 +336,25 @@ export async function designToDataURL(doc: DesignDoc, options: RenderOptions & {
     if (options.format === "image/jpeg") {
         ctx.fillStyle = "#ffffff"
         ctx.fillRect(0, 0, canvas.width, canvas.height)
+    } else if (options.backdrop && !doc.background.color && !doc.background.gradient && !doc.background.image) {
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height)
+        grad.addColorStop(0, "#232833")
+        grad.addColorStop(1, "#14161d")
+        ctx.fillStyle = grad
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+        const blob = (fx: number, fy: number, fr: number, color: string) => {
+            const cx = canvas.width * fx
+            const cy = canvas.height * fy
+            const r = Math.max(canvas.width, canvas.height) * fr
+            const rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, r)
+            rg.addColorStop(0, color)
+            rg.addColorStop(1, "rgba(0,0,0,0)")
+            ctx.fillStyle = rg
+            ctx.fillRect(0, 0, canvas.width, canvas.height)
+        }
+        blob(0.25, 0.3, 0.5, "rgba(94,106,138,0.55)")
+        blob(0.78, 0.68, 0.55, "rgba(78,62,110,0.5)")
+        blob(0.6, 0.15, 0.4, "rgba(45,85,110,0.4)")
     }
     await drawDesign(ctx, doc, options)
     return canvas.toDataURL(options.format || "image/png", options.quality ?? 0.92)
@@ -312,5 +363,5 @@ export async function designToDataURL(doc: DesignDoc, options: RenderOptions & {
 /** Small PNG dataURL thumbnail for galleries. */
 export async function designThumb(doc: DesignDoc, maxDim = 480): Promise<string> {
     const scale = Math.min(maxDim / doc.width, maxDim / doc.height, 1)
-    return designToDataURL(doc, { scale: Math.max(0.05, scale), format: "image/png" })
+    return designToDataURL(doc, { scale: Math.max(0.05, scale), format: "image/png", backdrop: true })
 }

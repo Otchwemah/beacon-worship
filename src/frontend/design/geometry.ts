@@ -200,3 +200,18 @@ export function boundsOf(elements: DesignElement[]): { x: number; y: number; w: 
     })
     return { x: minX, y: minY, w: maxX - minX, h: maxY - minY }
 }
+
+export type AlignMode = "left" | "centerH" | "right" | "top" | "middleV" | "bottom"
+
+/** Move elements so their bounds snap to the given box (canvas or selection bounds). Mutates positions; locked elements are skipped. */
+export function alignElements(elements: DesignElement[], bounds: { x: number; y: number; w: number; h: number }, mode: AlignMode): void {
+    for (const el of elements) {
+        if (el.locked) continue
+        if (mode === "left") el.x = bounds.x
+        else if (mode === "centerH") el.x = bounds.x + (bounds.w - el.w) / 2
+        else if (mode === "right") el.x = bounds.x + bounds.w - el.w
+        else if (mode === "top") el.y = bounds.y
+        else if (mode === "middleV") el.y = bounds.y + (bounds.h - el.h) / 2
+        else if (mode === "bottom") el.y = bounds.y + bounds.h - el.h
+    }
+}

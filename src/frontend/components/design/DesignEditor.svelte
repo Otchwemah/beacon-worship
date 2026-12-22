@@ -4,18 +4,20 @@
     import { exportDesign, goLiveDesign, insertDesignAsShow } from "../../design/actions"
     import { ensureTemplatePreviews, type TemplatePreview } from "../../design/templatePreviews"
     import { designTemplates, instantiateTemplate } from "../../design/templates"
-    import { clearSelection, closeDesignEditor, designDoc, designLeftPanel, designRedoDepth, designSelection, designTool, designUndoDepth, designZoom, designZoomEffective, deleteSelection, duplicateSelection, mutateDesign, openDesignEditor, redoDesign, saveDesignNow, undoDesign } from "../../design/store"
+    import { clearSelection, closeDesignEditor, designDoc, designLeftPanel, designRedoDepth, designSelection, designTool, designUndoDepth, designZoom, designZoomEffective, deleteSelection, duplicateSelection, groupSelection, mutateDesign, openDesignEditor, redoDesign, saveDesignNow, ungroupSelection, undoDesign } from "../../design/store"
     import { newToast } from "../../utils/common"
     import Icon from "../helpers/Icon.svelte"
     import MaterialButton from "../inputs/MaterialButton.svelte"
     import DesignCanvas from "./DesignCanvas.svelte"
     import DesignProperties from "./DesignProperties.svelte"
 
-    const tools: { id: "select" | "text" | "rect" | "ellipse" | "line" | "pen"; label: string; icon: string; key: string }[] = [
+    const tools: { id: "select" | "text" | "rect" | "ellipse" | "triangle" | "star" | "line" | "pen"; label: string; icon: string; key: string }[] = [
         { id: "select", label: "Select", icon: "pointer", key: "V" },
         { id: "text", label: "Text", icon: "text", key: "T" },
         { id: "rect", label: "Rectangle", icon: "shape_outside", key: "R" },
         { id: "ellipse", label: "Circle", icon: "pie_chart", key: "O" },
+        { id: "triangle", label: "Triangle", icon: "triangle", key: "U" },
+        { id: "star", label: "Star", icon: "star", key: "S" },
         { id: "line", label: "Line", icon: "line_reveal", key: "L" },
         { id: "pen", label: "Draw", icon: "draw", key: "P" }
     ]
@@ -61,6 +63,12 @@
         if (mod && key === "d") {
             e.preventDefault()
             duplicateSelection()
+            return
+        }
+        if (mod && key === "g") {
+            e.preventDefault()
+            if (e.shiftKey) ungroupSelection()
+            else groupSelection()
             return
         }
         if (mod && key === "a") {
@@ -129,6 +137,8 @@
         if (el.type === "text") return "text"
         if (el.type === "image") return "image"
         if (el.type === "ellipse") return "pie_chart"
+        if (el.type === "triangle") return "triangle"
+        if (el.type === "star") return "star"
         if (el.type === "line") return "line_reveal"
         if (el.type === "path") return "draw"
         return "shape_outside"

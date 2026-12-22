@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { DesignElement } from "../../types/Design"
-import { hitHandle, hitTest, moveElement, pointInElement, resizeElement, rotatePoint } from "./geometry"
+import { alignElements, hitHandle, hitTest, moveElement, pointInElement, resizeElement, rotatePoint } from "./geometry"
 
 function el(partial: Partial<DesignElement> = {}): DesignElement {
     return { id: "a", type: "rect", x: 100, y: 100, w: 200, h: 100, rotation: 0, opacity: 1, ...partial }
@@ -110,5 +110,44 @@ describe("moveElement", () => {
         expect(result.x).toBe(125)
         expect(result.y).toBe(85)
         expect(result.w).toBe(200)
+    })
+})
+
+describe("alignElements", () => {
+    const make = (id: string, x: number, y: number, w = 100, h = 50): DesignElement => ({ id, type: "rect", x, y, w, h, rotation: 0, opacity: 1 })
+
+    it("aligns to the left/right/top/bottom edges of the bounds", () => {
+        const bounds = { x: 10, y: 20, w: 200, h: 100 }
+        const a = make("a", 0, 0)
+        const b = make("b", 500, 500)
+        alignElements([a, b], bounds, "left")
+        expect(a.x).toBe(10)
+        expect(b.x).toBe(10)
+        alignElements([a, b], bounds, "right")
+        expect(a.x).toBe(210 - a.w)
+        expect(b.x).toBe(210 - b.w)
+        alignElements([a, b], bounds, "top")
+        expect(a.y).toBe(20)
+        expect(b.y).toBe(20)
+        alignElements([a, b], bounds, "bottom")
+        expect(a.y).toBe(120 - a.h)
+        expect(b.y).toBe(120 - b.h)
+    })
+
+    it("centers horizontally and vertically", () => {
+        const bounds = { x: 0, y: 0, w: 200, h: 100 }
+        const a = make("a", 999, 999)
+        alignElements([a], bounds, "centerH")
+        expect(a.x).toBe(50)
+        alignElements([a], bounds, "middleV")
+        expect(a.y).toBe(25)
+    })
+
+    it("skips locked elements", () => {
+        const bounds = { x: 0, y: 0, w: 100, h: 100 }
+        const locked = make("locked", 500, 500)
+        locked.locked = true
+        alignElements([locked], bounds, "left")
+        expect(locked.x).toBe(500)
     })
 })

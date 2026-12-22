@@ -6,7 +6,7 @@ import type { DesignDoc, DesignElement } from "../../types/Design"
 import { requestMain } from "../IPC/main"
 import { designThumb } from "./render"
 
-export type DesignTool = "select" | "text" | "rect" | "ellipse" | "line" | "pen" | "image"
+export type DesignTool = "select" | "text" | "rect" | "ellipse" | "triangle" | "star" | "line" | "pen" | "image"
 
 export const designsList = writable<DesignDoc[]>([])
 export const designDoc = writable<DesignDoc | null>(null)
@@ -119,6 +119,27 @@ export function deleteSelection(): void {
         doc.elements = doc.elements.filter((el) => !ids.includes(el.id) || el.locked)
     })
     designSelection.set([])
+}
+
+export function groupSelection(): void {
+    const ids = get(designSelection)
+    if (ids.length < 2) return
+    const groupId = `g-${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`
+    mutateDesign((doc) => {
+        doc.elements.forEach((el) => {
+            if (ids.includes(el.id) && !el.locked) el.groupId = groupId
+        })
+    })
+}
+
+export function ungroupSelection(): void {
+    const ids = get(designSelection)
+    if (!ids.length) return
+    mutateDesign((doc) => {
+        doc.elements.forEach((el) => {
+            if (ids.includes(el.id)) delete el.groupId
+        })
+    })
 }
 
 export function duplicateSelection(): void {

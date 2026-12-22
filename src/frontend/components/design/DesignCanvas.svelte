@@ -1,7 +1,7 @@
 <script lang="ts">
     import { uid } from "uid"
     import { DESIGN_DEFAULT_FONT, type DesignBackground, type DesignElement } from "../../../types/Design"
-    import { hitHandle, hitTest, resizeElement, rotatePoint, type ResizeHandle } from "../../design/geometry"
+    import { boundsOf, hitHandle, hitTest, resizeElement, rotatePoint, type ResizeHandle } from "../../design/geometry"
     import { clearSelection, designDoc, designSelection, designTool, designZoom, designZoomEffective, mutateDesign, recordUndo, selectOnly, toggleSelect } from "../../design/store"
     import { getReadableTextColor } from "../helpers/color"
     import Icon from "../helpers/Icon.svelte"
@@ -22,9 +22,12 @@
     let replaceImageId: string | null = null
 
     // creation previews (local state, committed on pointer up)
-    let draft: { type: "rect" | "ellipse" | "line"; x: number; y: number; w: number; h: number } | null = null
+    let draft: { type: "rect" | "ellipse" | "line" | "triangle" | "star"; x: number; y: number; w: number; h: number } | null = null
     let penPoints: number[] = []
     let drawingPen = false
+    // smart center guides while dragging
+    let snapGuideV = false
+    let snapGuideH = false
 
     let fileInput: HTMLInputElement
 
@@ -53,16 +56,17 @@
     }
 
     function backgroundStyle(bg: DesignBackground | undefined): string {
-        // Transparent canvas → checkerboard so lower thirds read correctly.
-        const checker = "background:repeating-conic-gradient(#d9d9d9 0% 25%, #ffffff 0% 50%) 0 0 / 24px 24px;"
-        if (!bg) return checker
+        // Transparent canvas → soft blurred backdrop (like defocused video) so light
+        // designs stay legible; exports remain fully transparent.
+        const blur = "background:radial-gradient(ellipse at 25% 30%, rgba(94,106,138,0.55), transparent 55%),radial-gradient(ellipse at 78% 68%, rgba(78,62,110,0.5), transparent 60%),radial-gradient(ellipse at 60% 15%, rgba(45,85,110,0.42), transparent 52%),linear-gradient(165deg,#232833 0%,#14161d 75%);"
+        if (!bg) return blur
         if (bg.image) return `background-image:url("${bg.image}");background-size:${bg.imageFit === "contain" ? "contain" : "cover"};background-position:center;background-repeat:no-repeat;${bg.color ? `background-color:${bg.color};` : ""}`
         if (bg.gradient?.stops?.length) {
             const stops = bg.gradient.stops.map((s) => `${s.color} ${Math.round(Math.min(1, Math.max(0, s.pos)) * 100)}%`).join(",")
             return `background:linear-gradient(${bg.gradient.angle ?? 180}deg,${stops});`
         }
         if (bg.color) return `background:${bg.color};`
-        return checker
+        return blur
     }
 
     function textStyle(el: DesignElement): string {
@@ -73,8 +77,11 @@
         let s = ""
         if (el.type === "ellipse") s += "border-radius:50%;"
         else if (el.type === "rect" && el.radius) s += `border-radius:${el.radius}px;`
+        else if (el.type === "triangle") s += "clip-path:polygon(50% 0%, 0% 100%, 100% 100%);"
+        else if (el.type === "star") s += "clip-path:polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);"
         if (el.fill && el.fill !== "transparent") s += `background:${el.fill};`
-        if (el.stroke && el.strokeWidth) s += `border:${el.strokeWidth}px solid ${el.stroke};box-sizing:border-box;`
+        // CSS borders don't follow clip-paths — stroke for triangle/star only renders on export.
+        if (el.stroke && el.strokeWidth && el.type !== "triangle" && el.type !== "star") s += `border:${el.strokeWidth}px solid ${el.stroke};box-sizing:border-box;`
         return s
     }
 
@@ -181,7 +188,7 @@
             capture(e)
             return
         }
-        if (tool === "rect" || tool === "ellipse" || tool === "line") {
+        if (tool === "rect" || tool === "ellipse" || tool === "line" || tool === "triangle" || tool === "star") {
             draft = { type: tool, x: p.x, y: p.y, w: 0, h: 0 }
             capture(e)
             return
@@ -264,11 +271,30 @@
         }
 
         if (gesture.kind === "move") {
-            const dx = p.x - gesture.lastX
-            const dy = p.y - gesture.lastY
+            let dx = p.x - gesture.lastX
+            let dy = p.y - gesture.lastY
             gesture.lastX = p.x
             gesture.lastY = p.y
             const ids = gesture.ids
+
+            // Smart guides: snap the selection's center to the canvas center.
+            const threshold = 10 / zoom
+            snapGuideV = false
+            snapGuideH = false
+            const b = boundsOf($designDoc.elements.filter((el) => ids.includes(el.id)))
+            if (b) {
+                const centerX = b.x + b.w / 2
+                const centerY = b.y + b.h / 2
+                if (Math.abs(centerX + dx - $designDoc.width / 2) <= threshold) {
+                    dx = $designDoc.width / 2 - centerX
+                    snapGuideV = true
+                }
+                if (Math.abs(centerY + dy - $designDoc.height / 2) <= threshold) {
+                    dy = $designDoc.height / 2 - centerY
+                    snapGuideH = true
+                }
+            }
+
             mutateDesign(
                 (doc) => {
                     doc.elements.forEach((el) => {
@@ -307,6 +333,8 @@
     }
 
     function onStagePointerUp() {
+        snapGuideV = false
+        snapGuideH = false
         if (drawingPen) {
             drawingPen = false
             commitPen()
@@ -358,7 +386,7 @@
         startEditing(id, true)
     }
 
-    function commitDraft(d: { type: "rect" | "ellipse" | "line"; x: number; y: number; w: number; h: number }) {
+    function commitDraft(d: { type: "rect" | "ellipse" | "line" | "triangle" | "star"; x: number; y: number; w: number; h: number }) {
         designTool.set("select")
         const id = uid()
 
@@ -387,7 +415,7 @@
                 doc.elements.push({
                     id,
                     type: d.type,
-                    name: d.type === "rect" ? "Rectangle" : "Circle",
+                    name: d.type === "rect" ? "Rectangle" : d.type === "triangle" ? "Triangle" : d.type === "star" ? "Star" : "Circle",
                     x,
                     y,
                     w,
@@ -627,6 +655,12 @@
                         <polyline points={penPreviewString(penPoints)} fill="none" stroke={defaultTextColor()} stroke-width="6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
                     </svg>
                 {/if}
+                {#if snapGuideV}
+                    <div class="guide guide-v" style="left:{$designDoc.width / 2}px;width:{1 / zoom}px;" />
+                {/if}
+                {#if snapGuideH}
+                    <div class="guide guide-h" style="top:{$designDoc.height / 2}px;height:{1 / zoom}px;" />
+                {/if}
             </div>
         </div>
     </div>
@@ -663,6 +697,23 @@
     .el {
         position: absolute;
         overflow: visible;
+    }
+
+    .guide {
+        position: absolute;
+        background: #7c3aed;
+        pointer-events: none;
+        z-index: 8;
+    }
+
+    .guide-v {
+        top: 0;
+        bottom: 0;
+    }
+
+    .guide-h {
+        left: 0;
+        right: 0;
     }
 
     .image-placeholder {

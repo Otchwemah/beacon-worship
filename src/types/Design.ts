@@ -1,7 +1,7 @@
 // Beacon Worship — Design (in-app Canva-like editor) shared document schema.
 // Used by the frontend editor/renderer and the electron persistence handlers.
 
-export type DesignElementType = "text" | "rect" | "ellipse" | "line" | "image" | "path"
+export type DesignElementType = "text" | "rect" | "ellipse" | "triangle" | "star" | "line" | "image" | "path"
 
 export interface DesignGradientStop {
     color: string

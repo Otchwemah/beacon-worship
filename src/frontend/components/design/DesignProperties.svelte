@@ -1,6 +1,7 @@
 <script lang="ts">
     import type { DesignElement } from "../../../types/Design"
-    import { duplicateSelection, designDoc, designSelection, mutateDesign, deleteSelection } from "../../design/store"
+    import { alignElements, boundsOf, type AlignMode } from "../../design/geometry"
+    import { duplicateSelection, designDoc, designSelection, mutateDesign, deleteSelection, groupSelection, ungroupSelection } from "../../design/store"
     import Icon from "../helpers/Icon.svelte"
     import MaterialColorInput from "../inputs/MaterialColorInput.svelte"
     import MaterialDropdown from "../inputs/MaterialDropdown.svelte"
@@ -61,6 +62,21 @@
 
     function num(value: number | undefined, fallback = 0): number {
         return value === undefined || Number.isNaN(value) ? fallback : value
+    }
+
+    // Align to the canvas with a single selection, or to the shared bounds with a multi-selection.
+    function align(mode: AlignMode) {
+        const ids = sel.map((el) => el.id)
+        if (!ids.length || !doc) return
+        const bounds = sel.length > 1 ? boundsOf(sel) : { x: 0, y: 0, w: doc.width, h: doc.height }
+        if (!bounds) return
+        mutateDesign((d) => {
+            alignElements(
+                d.elements.filter((el) => ids.includes(el.id)),
+                bounds,
+                mode
+            )
+        })
     }
 
     function setNumber(key: "x" | "y" | "w" | "h" | "rotation", value: number) {
@@ -135,7 +151,7 @@
 {#if doc}
     <div class="panel">
         {#if single}
-            <p class="heading">{single.type === "text" ? "Text" : single.type === "image" ? "Image" : single.type === "rect" ? "Rectangle" : single.type === "ellipse" ? "Circle" : single.type === "line" ? "Line" : "Drawing"}</p>
+            <p class="heading">{single.type === "text" ? "Text" : single.type === "image" ? "Image" : single.type === "rect" ? "Rectangle" : single.type === "ellipse" ? "Circle" : single.type === "triangle" ? "Triangle" : single.type === "star" ? "Star" : single.type === "line" ? "Line" : "Drawing"}</p>
 
             {#if single.type === "text"}
                 <label class="field">
@@ -358,6 +374,14 @@
         {#if sel.length}
             <p class="heading">Arrange</p>
             <div class="row actions">
+                <button class="icon-btn" title="Align left" on:click={() => align("left")}>⇤</button>
+                <button class="icon-btn" title="Align center" on:click={() => align("centerH")}>↔</button>
+                <button class="icon-btn" title="Align right" on:click={() => align("right")}>⇥</button>
+                <button class="icon-btn" title="Align top" on:click={() => align("top")}>⤒</button>
+                <button class="icon-btn" title="Align middle" on:click={() => align("middleV")}>↕</button>
+                <button class="icon-btn" title="Align bottom" on:click={() => align("bottom")}>⤓</button>
+            </div>
+            <div class="row actions">
                 <button class="icon-btn" title="To front" on:click={() => reorder("front")}>
                     <Icon id="to_front" size={1.2} />
                 </button>
@@ -371,6 +395,12 @@
                     <Icon id="to_back" size={1.2} />
                 </button>
                 <div class="spacer" />
+                <button class="icon-btn" title="Group (Ctrl+G)" on:click={() => groupSelection()}>
+                    <Icon id="groups" size={1.2} />
+                </button>
+                <button class="icon-btn" title="Ungroup (Ctrl+Shift+G)" on:click={() => ungroupSelection()}>
+                    <Icon id="remove_layers" size={1.2} />
+                </button>
                 <button class="icon-btn" title="Duplicate" on:click={() => duplicateSelection()}>
                     <Icon id="duplicate" size={1.2} />
                 </button>
