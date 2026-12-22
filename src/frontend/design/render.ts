@@ -121,7 +121,24 @@ function drawBackground(ctx: CanvasRenderingContext2D, bg: DesignBackground | un
 }
 
 async function drawImageElement(ctx: CanvasRenderingContext2D, el: DesignElement) {
-    if (!el.src) return
+    if (!el.src) {
+        // Placeholder box for template images the user hasn't replaced yet.
+        ctx.save()
+        ctx.fillStyle = "rgba(255,255,255,0.06)"
+        ctx.strokeStyle = "rgba(255,255,255,0.5)"
+        ctx.setLineDash([14, 10])
+        ctx.lineWidth = Math.max(2, Math.min(el.w, el.h) / 90)
+        ctx.fillRect(el.x, el.y, el.w, el.h)
+        ctx.strokeRect(el.x, el.y, el.w, el.h)
+        ctx.setLineDash([])
+        ctx.fillStyle = "rgba(255,255,255,0.65)"
+        ctx.font = `600 ${Math.max(14, Math.min(el.w, el.h) / 9)}px sans-serif`
+        ctx.textAlign = "center"
+        ctx.textBaseline = "middle"
+        ctx.fillText("Add image", el.x + el.w / 2, el.y + el.h / 2)
+        ctx.restore()
+        return
+    }
     try {
         const img = await loadImage(el.src)
         const fit = el.fit || "cover"

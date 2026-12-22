@@ -23,6 +23,7 @@
     import Loader from "../../main/Loader.svelte"
     import Center from "../../system/Center.svelte"
     import { createScriptureShow, formatBibleText, getShortBibleName, getVerseIdParts, getVersePartLetter, joinRange, loadJsonBible, moveSelection, outputIsScripture, playScripture, sanitizeVerseText, scriptureRangeSelect, sortScriptureSelection, splitText, swapPreviewBible } from "./scripture"
+    import { markJesusFallback, markJesusWords } from "./redLetter"
 
     export let active: string | null
     export let searchValue: string
@@ -239,6 +240,16 @@
     // Changing chapter selects verse 1 as a plain number. That plays every split part on one slide.
     // Keep just the first part, for a single Bible and for a collection.
     $: if (splitEnabled) focusFirstSplitPart(splittedVerses, activeReference.verses)
+
+    // Beacon Worship: red-letter in the reading view — apply the built-in sayings-of-Jesus
+    // markers for translations that ship without them, honoring the redJesus toggle.
+    function readingRedText(raw: string, verseId: string | number): string {
+        if (!$scriptureSettings.redJesus) return formatBibleText(raw, false)
+        const chapter = Number(activeReference.chapters?.[activeReference.chapters.length - 1]) || 0
+        let text = markJesusWords(raw)
+        text = markJesusFallback(text, activeReference.book, chapter, getVerseIdParts(verseId).id)
+        return formatBibleText(text, true)
+    }
 
     let apiError = false
 
@@ -1173,7 +1184,7 @@
                                 {@const showSuffixInPicker = $scriptureMode === "grid" || (isCollection && $scriptureSettings.showAllVersions) ? true : showSplitSuffix}
                                 {@const verseLabel = buildVerseLabel(id, subverse, endNumber, showSuffixInPicker)}
                                 {@const isActive = activeReference.verses[activeReference.verses.length - 1]?.find((vid) => vid.toString() === content.id || vid.toString() === id.toString())}
-                                {@const text = formatBibleText(content.text, true) || (isCollection ? '<span style="opacity: 0.6; font-size: 0.85em; margin: 0; padding: 0;">~</span>' : "")}
+                                {@const text = readingRedText(content.text, content.id) || (isCollection ? '<span style="opacity: 0.6; font-size: 0.85em; margin: 0; padding: 0;">~</span>' : "")}
                                 {@const collectionVerses = $scriptureSettings.showAllVersions && isCollection && $scriptureMode !== "grid" ? getCollectionVerses(content.id, $scriptures) : []}
 
                                 <!-- custom drag -->
@@ -1207,7 +1218,7 @@
                                                             {#if cv.isSplit}
                                                                 <span style="opacity: 0.6; font-size: 0.85em; margin: 0; padding: 0;">~</span>
                                                             {/if}
-                                                            {@html formatBibleText(cv.text, true)}
+                                                            {@html readingRedText(cv.text, content.id)}
                                                         </span>
                                                     </div>
                                                 {/each}

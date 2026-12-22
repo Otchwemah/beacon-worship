@@ -4,6 +4,7 @@
     import { hitHandle, hitTest, resizeElement, rotatePoint, type ResizeHandle } from "../../design/geometry"
     import { clearSelection, designDoc, designSelection, designTool, designZoom, designZoomEffective, mutateDesign, recordUndo, selectOnly, toggleSelect } from "../../design/store"
     import { getReadableTextColor } from "../helpers/color"
+    import Icon from "../helpers/Icon.svelte"
 
     type Frame = { x: number; y: number; w: number; h: number; rotation: number; opacity: number }
     type Gesture = { kind: "move"; ids: string[]; lastX: number; lastY: number; recorded: boolean } | { kind: "resize"; id: string; start: DesignElement; handle: ResizeHandle; startX: number; startY: number; recorded: boolean } | { kind: "rotate"; id: string; start: DesignElement; startAngle: number; recorded: boolean }
@@ -17,6 +18,8 @@
     let editingId: string | null = null
     let editingValue = ""
     let editingRecorded = false
+    // When set, the next picked image replaces this element instead of creating a new one.
+    let replaceImageId: string | null = null
 
     // creation previews (local state, committed on pointer up)
     let draft: { type: "rect" | "ellipse" | "line"; x: number; y: number; w: number; h: number } | null = null
@@ -434,6 +437,24 @@
         const reader = new FileReader()
         reader.onload = () => {
             const src = String(reader.result || "")
+
+            // Replacing an existing image element (double-click flow).
+            const replaceId = replaceImageId
+            replaceImageId = null
+            if (replaceId) {
+                const img = new Image()
+                img.onload = () => {
+                    mutateDesign((doc) => {
+                        const target = doc.elements.find((a) => a.id === replaceId)
+                        if (target) target.src = src
+                    })
+                    selectOnly(replaceId)
+                    designTool.set("select")
+                }
+                img.src = src
+                return
+            }
+
             const img = new Image()
             img.onload = () => {
                 const docWidth = $designDoc?.width || 1920
@@ -539,6 +560,10 @@
                     const p = docPoint(e)
                     const hit = hitTest($designDoc.elements, p.x, p.y)
                     if (hit?.type === "text") startEditing(hit.id)
+                    else if (hit?.type === "image" && !hit.locked) {
+                        replaceImageId = hit.id
+                        fileInput?.click()
+                    }
                 }}
                 role="presentation"
             >
@@ -550,7 +575,14 @@
                             {#if el.type === "text"}
                                 <div class="text-inner" style={textStyle(el)}>{el.text || ""}</div>
                             {:else if el.type === "image"}
-                                <div class="image-inner" style={imageStyle(el)} />
+                                {#if el.src}
+                                    <div class="image-inner" style={imageStyle(el)} />
+                                {:else}
+                                    <div class="image-placeholder">
+                                        <Icon id="image" size={1.3} white />
+                                        <span>Double-click to add an image</span>
+                                    </div>
+                                {/if}
                             {:else if el.type === "path"}
                                 <svg class="path-inner" viewBox="0 0 {Math.max(el.w, 1)} {Math.max(el.h, 1)}" preserveAspectRatio="none">
                                     <polyline points={pathPointsString(el)} fill={el.fill && el.fill !== "transparent" ? el.fill : "none"} stroke={el.stroke || el.color || "#ffffff"} stroke-width={el.strokeWidth || 4} stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
@@ -599,7 +631,7 @@
         </div>
     </div>
 
-    <input bind:this={fileInput} type="file" accept="image/*" hidden on:change={onImagePicked} />
+    <input id="design-image-input" bind:this={fileInput} type="file" accept="image/*" hidden on:change={onImagePicked} on:cancel={() => (replaceImageId = null)} />
 {/if}
 
 <style>
@@ -631,6 +663,24 @@
     .el {
         position: absolute;
         overflow: visible;
+    }
+
+    .image-placeholder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        height: 100%;
+        border: 2px dashed rgba(255, 255, 255, 0.55);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.06);
+        color: rgba(255, 255, 255, 0.8);
+        text-align: center;
+        font-size: 18px;
+        line-height: 1.3;
+        pointer-events: none;
     }
 
     .text-inner {

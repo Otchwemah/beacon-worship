@@ -96,6 +96,22 @@ function rect(o: RectOpts): DesignElement {
     })
 }
 
+function img(o: { x: number; y: number; w: number; h: number; name?: string; fit?: "cover" | "contain"; rotation?: number; opacity?: number }): DesignElement {
+    return el({
+        id: uid(),
+        type: "image",
+        name: o.name || "Photo",
+        x: o.x,
+        y: o.y,
+        w: o.w,
+        h: o.h,
+        rotation: o.rotation ?? 0,
+        opacity: o.opacity ?? 1,
+        src: "",
+        fit: o.fit || "cover"
+    })
+}
+
 function ellipse(o: { x: number; y: number; w: number; h: number; fill?: string; stroke?: string; strokeWidth?: number; opacity?: number; rotation?: number; name?: string }): DesignElement {
     return el({
         id: uid(),
@@ -533,6 +549,128 @@ function gradientMesh(): DesignDoc {
     )
 }
 
+// ================= PHOTO TEMPLATES (replaceable image placeholders) =================
+// Every image element renders as a dashed "Double-click to add an image" placeholder
+// until the user picks their own photo.
+
+function photoSermon(): DesignDoc {
+    return doc("Sermon with Photo", 1920, 1080, { color: "#0B1F3A" }, [
+        img({ x: 960, y: 0, w: 960, h: 1080, name: "Sermon photo" }),
+        rect({ x: 960, y: 0, w: 12, h: 1080, fill: GOLD_BRIGHT, name: "Divider" }),
+        txt({ x: 100, y: 300, w: 760, h: 60, text: "SUNDAY MESSAGE", size: 34, weight: 700, letterSpacing: 8, color: GOLD, name: "Kicker" }),
+        txt({ x: 100, y: 380, w: 780, h: 280, text: "The Good Shepherd", size: 96, weight: 800, lineHeight: 1.1, name: "Title" }),
+        txt({ x: 100, y: 690, w: 700, h: 70, text: "John 10:11 · Pastor Name", size: 40, color: "#C7D2E5", name: "Subtitle" }),
+        rect({ x: 100, y: 800, w: 180, h: 8, fill: GOLD_BRIGHT, name: "Accent" })
+    ])
+}
+
+function eventPhoto(): DesignDoc {
+    return doc("Event Photo", 1920, 1080, { color: "#111111" }, [
+        img({ x: 80, y: 80, w: 1760, h: 620, name: "Event photo" }),
+        rect({ x: 80, y: 580, w: 1760, h: 120, fill: "rgba(0,0,0,0.55)", name: "Scrim" }),
+        txt({ x: 120, y: 600, w: 1600, h: 80, text: "ALL-NIGHT PRAYER", size: 56, weight: 800, letterSpacing: 4, name: "Title" }),
+        txt({ x: 80, y: 760, w: 1760, h: 70, text: "Friday · 10 PM · Main Auditorium", size: 44, color: GOLD, weight: 600, name: "Details" }),
+        txt({ x: 80, y: 860, w: 1760, h: 60, text: "Come as you are — bring a friend", size: 36, color: "#D1D5DB", name: "Note" })
+    ])
+}
+
+function youthNight(): DesignDoc {
+    return doc(
+        "Youth Night",
+        1920,
+        1080,
+        {
+            gradient: {
+                angle: 135,
+                stops: [
+                    { color: "#7C2D12", pos: 0 },
+                    { color: "#DB2777", pos: 1 }
+                ]
+            }
+        },
+        [
+            img({ x: 1040, y: 140, w: 740, h: 800, name: "Youth photo", rotation: -4 }),
+            txt({ x: 120, y: 300, w: 900, h: 180, text: "YOUTH NIGHT", size: 120, weight: 900, name: "Title" }),
+            txt({ x: 124, y: 510, w: 820, h: 80, text: "Friday · 7 PM", size: 56, weight: 700, color: "#FBCFE8", name: "Time" }),
+            txt({ x: 124, y: 620, w: 820, h: 120, text: "Games · Worship · Word", size: 40, color: "#FFE4E6", name: "Detail" }),
+            rect({ x: 124, y: 780, w: 320, h: 90, fill: "#111111", radius: 45, name: "Badge" }),
+            txt({ x: 124, y: 802, w: 320, h: 50, text: "AGES 13–19", size: 30, weight: 700, align: "center", color: "#F9A8D4", name: "Badge text" })
+        ]
+    )
+}
+
+function worshipNight(): DesignDoc {
+    return doc("Worship Night", 1920, 1080, { color: "#0A0A0F" }, [
+        img({ x: 0, y: 0, w: 1920, h: 1080, name: "Background photo", opacity: 0.45 }),
+        rect({ x: 0, y: 0, w: 1920, h: 1080, fill: "rgba(10,10,15,0.55)", name: "Scrim" }),
+        txt({ x: 260, y: 380, w: 1400, h: 160, text: "WORSHIP NIGHT", size: 116, weight: 800, align: "center", letterSpacing: 6, name: "Title" }),
+        txt({ x: 260, y: 570, w: 1400, h: 70, text: "An evening of praise and prayer", size: 44, align: "center", color: GOLD, name: "Subtitle" }),
+        txt({ x: 260, y: 680, w: 1400, h: 60, text: "Sunday · 6 PM", size: 40, align: "center", color: "#D1D5DB", name: "Time" })
+    ])
+}
+
+function christmasService(): DesignDoc {
+    return doc("Christmas Service", 1920, 1080, { color: "#12301F" }, [
+        img({ x: 1240, y: 180, w: 520, h: 520, name: "Photo" }),
+        txt({ x: 120, y: 330, w: 1040, h: 300, text: "CHRISTMAS\nSERVICE", size: 110, weight: 800, lineHeight: 1.05, name: "Title" }),
+        txt({ x: 124, y: 640, w: 960, h: 70, text: "Christmas Eve · 7 PM", size: 48, weight: 600, color: "#F3E9C8", name: "Time" }),
+        txt({ x: 124, y: 740, w: 960, h: 60, text: "Carols · Candlelight · Communion", size: 36, color: "#B7C9B8", name: "Detail" }),
+        rect({ x: 124, y: 850, w: 240, h: 8, fill: "#C41E3A", name: "Accent" })
+    ])
+}
+
+function easterSunday(): DesignDoc {
+    return doc(
+        "Easter Sunday",
+        1920,
+        1080,
+        {
+            gradient: {
+                angle: 160,
+                stops: [
+                    { color: "#312E81", pos: 0 },
+                    { color: "#7C3AED", pos: 0.6 },
+                    { color: "#DBAC64", pos: 1 }
+                ]
+            }
+        },
+        [img({ x: 100, y: 220, w: 700, h: 640, name: "Photo" }), txt({ x: 880, y: 360, w: 900, h: 160, text: "HE IS RISEN", size: 112, weight: 900, letterSpacing: 4, name: "Title" }), txt({ x: 884, y: 560, w: 860, h: 70, text: "Easter Sunday · 9 AM & 11 AM", size: 44, weight: 600, name: "Time" }), txt({ x: 884, y: 660, w: 860, h: 60, text: "Join us for a celebration of hope", size: 36, color: "#EDE9FE", name: "Note" })]
+    )
+}
+
+// ================= LOWER THIRDS (photo / glass / live) =================
+
+function lowerThirdPhoto(): DesignDoc {
+    return doc("Lower Third Photo", 1920, 360, {}, [
+        rect({ x: 0, y: 0, w: 1920, h: 360, fill: "#000000", opacity: 0.45, name: "Scrim" }),
+        img({ x: 40, y: 45, w: 270, h: 270, name: "Speaker photo" }),
+        rect({ x: 350, y: 60, w: 1530, h: 240, fill: "#0B1F3A", opacity: 0.92, radius: 18, name: "Card" }),
+        rect({ x: 350, y: 60, w: 14, h: 240, fill: GOLD_BRIGHT, radius: 8, name: "Accent" }),
+        txt({ x: 410, y: 96, w: 1380, h: 90, text: "PASTOR NAME", size: 62, weight: 800, name: "Name" }),
+        txt({ x: 412, y: 206, w: 1380, h: 60, text: "Senior Pastor · Beacon Worship", size: 38, color: GOLD, name: "Role" })
+    ])
+}
+
+function lowerThirdGlass(): DesignDoc {
+    return doc("Lower Third Glass", 1920, 360, {}, [
+        rect({ x: 80, y: 70, w: 1760, h: 220, fill: "#1F2937", opacity: 0.78, radius: 26, name: "Glass card" }),
+        rect({ x: 120, y: 110, w: 10, h: 140, fill: GOLD, radius: 6, name: "Accent" }),
+        txt({ x: 160, y: 100, w: 1340, h: 90, text: "Dr. Sarah Mitchell", size: 58, weight: 700, font: DESIGN_SERIF_FONT, name: "Name" }),
+        txt({ x: 162, y: 206, w: 1340, h: 56, text: "Lead Pastor", size: 36, color: "#CBD5E1", name: "Role" }),
+        txt({ x: 1540, y: 150, w: 260, h: 60, text: "LIVE", size: 40, weight: 800, align: "center", color: CORAL, letterSpacing: 6, name: "Live" })
+    ])
+}
+
+function lowerThirdLive(): DesignDoc {
+    return doc("Lower Third Live", 1920, 360, {}, [
+        rect({ x: 60, y: 80, w: 220, h: 200, fill: "#C41E3A", radius: 16, name: "Live badge" }),
+        txt({ x: 60, y: 142, w: 220, h: 80, text: "LIVE", size: 56, weight: 900, align: "center", letterSpacing: 4, name: "Live text" }),
+        rect({ x: 310, y: 80, w: 1550, h: 200, fill: "#111111", opacity: 0.92, radius: 16, name: "Bar" }),
+        txt({ x: 360, y: 110, w: 1440, h: 84, text: "Sunday Service", size: 56, weight: 700, name: "Title" }),
+        txt({ x: 362, y: 204, w: 1440, h: 56, text: "Streaming now · Beacon Worship", size: 34, color: "#FCA5A5", name: "Subtitle" })
+    ])
+}
+
 // ---------- registry ----------
 
 export const designTemplates: DesignTemplate[] = [
@@ -549,6 +687,15 @@ export const designTemplates: DesignTemplate[] = [
     { id: "lower-third-gold", name: "Lower Third · Gold", category: "lowerThird", make: lowerThirdGold },
     { id: "lower-third-blue", name: "Lower Third · Blue", category: "lowerThird", make: lowerThirdBlue },
     { id: "lower-third-minimal", name: "Lower Third · Minimal", category: "lowerThird", make: lowerThirdMinimal },
+    { id: "lower-third-photo", name: "Lower Third · Photo", category: "lowerThird", make: lowerThirdPhoto },
+    { id: "lower-third-glass", name: "Lower Third · Glass", category: "lowerThird", make: lowerThirdGlass },
+    { id: "lower-third-live", name: "Lower Third · Live", category: "lowerThird", make: lowerThirdLive },
+    { id: "photo-sermon", name: "Sermon with Photo", category: "church", make: photoSermon },
+    { id: "event-photo", name: "Event Photo", category: "church", make: eventPhoto },
+    { id: "youth-night", name: "Youth Night", category: "church", make: youthNight },
+    { id: "worship-night", name: "Worship Night", category: "church", make: worshipNight },
+    { id: "christmas-service", name: "Christmas Service", category: "church", make: christmasService },
+    { id: "easter-sunday", name: "Easter Sunday", category: "church", make: easterSunday },
     { id: "social-quote", name: "Social Quote", category: "social", make: socialSquareQuote },
     { id: "social-portrait", name: "Social Portrait", category: "social", make: socialPortrait },
     { id: "social-story", name: "Social Story", category: "social", make: socialStory },

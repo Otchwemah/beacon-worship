@@ -122,7 +122,7 @@ function mediaOrPlaceholder(id: string, style: string, src: string | undefined, 
     if (src) {
         return { id, type: "media", src, fit: "cover", style, actions }
     }
-    return textItem(id, `${style}background-color: ${placeholderColor};`, placeholder, `font-size: 42px;font-weight: bold;color: ${textColor};font-family: Arial;text-shadow: 0 0 #000000;`, "align-items: center;justify-content: center;", actions)
+    return textItem(id, `${style}background-color: ${placeholderColor};`, placeholder, `font-size: 42px;font-weight: bold;color: ${textColor};font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;text-shadow: 0 0 #000000;`, "align-items: center;justify-content: center;", actions)
 }
 
 function bg(style: string, color: string) {
@@ -149,9 +149,9 @@ export function buildLowerThirdItems(variant: LowerThirdVariant, config: LowerTh
     const photoLabel = initials(speaker, "PH")
     const logoLabel = initials(org || speaker, "BW")
 
-    const nameStyle = `font-family: Arial;font-size: 52px;font-weight: bold;color: ${text};text-shadow: 0 2px 8px rgb(0 0 0 / 0.45);`
-    const titleStyle = `font-family: Arial;font-size: 32px;font-weight: 600;color: ${muted};text-shadow: 0 1px 6px rgb(0 0 0 / 0.35);`
-    const smallStyle = `font-family: Arial;font-size: 22px;font-weight: 600;color: ${muted};letter-spacing: 2px;text-transform: uppercase;text-shadow: 0 0 #000000;`
+    const nameStyle = `font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;font-size: 52px;font-weight: bold;color: ${text};text-shadow: 0 2px 8px rgb(0 0 0 / 0.45);`
+    const titleStyle = `font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;font-size: 32px;font-weight: 600;color: ${muted};text-shadow: 0 1px 6px rgb(0 0 0 / 0.35);`
+    const smallStyle = `font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;font-size: 22px;font-weight: 600;color: ${muted};letter-spacing: 2px;text-transform: uppercase;text-shadow: 0 0 #000000;`
 
     const items: Item[] = []
     const a0 = anim(variant, config, 0, variant.layout === "fullbar" || variant.layout === "ticker" ? up : dir)
@@ -244,7 +244,7 @@ export function buildLowerThirdItems(variant: LowerThirdVariant, config: LowerTh
         }
         case "split": {
             items.push(shapeItem("lt_accent", bg("top: 800px;left: 80px;height: 70px;width: 520px;", accent) + "border-radius: 8px 8px 0 0;", a0))
-            items.push(textItem("lt_org", "top: 800px;left: 100px;height: 70px;width: 480px;padding: 0 8px;", org || "BEACON WORSHIP", `font-family: Arial;font-size: 28px;font-weight: bold;color: ${bar === WHITE ? NAVY : NAVY};letter-spacing: 2px;text-transform: uppercase;text-shadow: 0 0 #000000;`, "align-items: center;", a1))
+            items.push(textItem("lt_org", "top: 800px;left: 100px;height: 70px;width: 480px;padding: 0 8px;", org || "BEACON WORSHIP", `font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;font-size: 28px;font-weight: bold;color: ${bar === WHITE ? NAVY : NAVY};letter-spacing: 2px;text-transform: uppercase;text-shadow: 0 0 #000000;`, "align-items: center;", a1))
             items.push(shapeItem("lt_bar", bg("top: 870px;left: 80px;height: 140px;width: 1500px;", bar) + "border-radius: 0 12px 12px 12px;box-shadow: 0 12px 32px rgb(0 0 0 / 0.3);", a0))
             items.push(textItem("lt_speaker", "top: 880px;left: 110px;height: 80px;width: 1200px;padding: 0 8px;", speaker, nameStyle, "align-items: flex-end;", a1))
             items.push(textItem("lt_title", "top: 955px;left: 110px;height: 45px;width: 1200px;padding: 0 8px;", title, titleStyle, "", a2))
@@ -281,7 +281,7 @@ export function buildLowerThirdItems(variant: LowerThirdVariant, config: LowerTh
         case "ticker": {
             items.push(shapeItem("lt_bar", bg("top: 1000px;left: 0px;height: 80px;width: 1920px;", bar), a0))
             items.push(shapeItem("lt_accent", `top: 1000px;left: 0px;height: 80px;width: 12px;background-color: ${accent};`, a0))
-            items.push(textItem("lt_speaker", "top: 1000px;left: 40px;height: 80px;width: 1700px;padding: 0 12px;", speaker || title || org, `font-family: Arial;font-size: 32px;font-weight: 600;color: ${text};letter-spacing: 1px;text-shadow: 0 0 #000000;`, "align-items: center;", a1))
+            items.push(textItem("lt_speaker", "top: 1000px;left: 40px;height: 80px;width: 1700px;padding: 0 12px;", speaker || title || org, `font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;font-size: 32px;font-weight: 600;color: ${text};letter-spacing: 1px;text-shadow: 0 0 #000000;`, "align-items: center;", a1))
             addLogo("top: 1008px;left: 1760px;height: 64px;width: 120px;")
             addPhoto("top: 1006px;left: 1760px;height: 68px;width: 68px;border-radius: 500px;")
             break
@@ -297,7 +297,7 @@ export function buildLowerThirdItems(variant: LowerThirdVariant, config: LowerTh
         case "live": {
             items.push(shapeItem("lt_bar", bg("top: 860px;left: 80px;height: 150px;width: 1400px;", bar) + "border-radius: 8px;box-shadow: 0 12px 32px rgb(0 0 0 / 0.4);", a0))
             items.push(shapeItem("lt_accent", `top: 885px;left: 110px;height: 100px;width: 160px;background-color: ${accent};border-radius: 8px;`, a0))
-            items.push(textItem("lt_org", "top: 885px;left: 110px;height: 100px;width: 160px;", "LIVE", `font-family: Arial;font-size: 36px;font-weight: bold;color: ${WHITE};letter-spacing: 3px;text-shadow: 0 0 #000000;`, "align-items: center;justify-content: center;", a1))
+            items.push(textItem("lt_org", "top: 885px;left: 110px;height: 100px;width: 160px;", "LIVE", `font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;font-size: 36px;font-weight: bold;color: ${WHITE};letter-spacing: 3px;text-shadow: 0 0 #000000;`, "align-items: center;justify-content: center;", a1))
             items.push(textItem("lt_speaker", "top: 870px;left: 300px;height: 80px;width: 1100px;padding: 0 8px;", speaker, nameStyle, "align-items: flex-end;", a1))
             items.push(textItem("lt_title", "top: 950px;left: 300px;height: 45px;width: 1100px;padding: 0 8px;", title, titleStyle, "", a2))
             addPhoto("top: 850px;left: 1540px;height: 170px;width: 170px;border-radius: 12px;")

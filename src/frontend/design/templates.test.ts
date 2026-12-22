@@ -9,11 +9,24 @@ function allElements(docs: DesignDoc[]): DesignElement[] {
 describe("design template pack", () => {
     const docs = designTemplates.map((t) => t.make())
 
-    it("ships16-20 templates across the four categories", () => {
+    it("ships16-32 templates across the four categories", () => {
         expect(designTemplates.length).toBeGreaterThanOrEqual(16)
-        expect(designTemplates.length).toBeLessThanOrEqual(20)
+        expect(designTemplates.length).toBeLessThanOrEqual(32)
         const categories = new Set(designTemplates.map((t) => t.category))
         expect([...categories].sort()).toEqual(["church", "graphic", "lowerThird", "social"])
+    })
+
+    it("includes templates with replaceable image placeholders", () => {
+        const withImages = docs.filter((doc) => doc.elements.some((e) => e.type === "image"))
+        expect(withImages.length).toBeGreaterThanOrEqual(7)
+        // placeholder images start empty so the canvas can prompt for a photo
+        withImages.forEach((doc) => {
+            doc.elements
+                .filter((e) => e.type === "image")
+                .forEach((e) => {
+                    expect(typeof e.src).toBe("string")
+                })
+        })
     })
 
     it("has unique template ids and non-empty names", () => {

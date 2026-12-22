@@ -122,8 +122,7 @@
 
     function placeImage() {
         // The canvas owns the file input; clicking it opens the picker directly.
-        const input = document.querySelector<HTMLInputElement>("[data-design-viewport] input[type='file']")
-        input?.click()
+        document.getElementById("design-image-input")?.click()
     }
 
     function typeIcon(el: DesignElement): string {
