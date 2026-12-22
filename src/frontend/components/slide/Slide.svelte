@@ -150,15 +150,24 @@
     $: name = getGroupName({ show, showId }, layoutSlide.id, group, index, true)
 
     let timer: number[] = []
-    $: if ($activeTimers) {
-        timer = []
-        if (Array.isArray(slide.items)) slide.items.forEach(checkItem)
+    // Only slides that actually contain a timer item re-check on every
+    // activeTimers tick - every other mounted Slide used to rebuild its timer
+    // array (invalidating Icons) once per second for nothing.
+    $: hasTimerItem = Array.isArray(slide.items) && slide.items.some((item) => item?.type === "timer")
+    $: if (hasTimerItem && $activeTimers) updateTimerIndexes()
+    else if (!hasTimerItem && timer.length) timer = []
+    function updateTimerIndexes() {
+        const next: number[] = []
+        if (Array.isArray(slide.items)) slide.items.forEach((item) => checkItem(item, next))
+
+        // only write when the indexes actually changed, so the reactive converges
+        if (next.length !== timer.length || next.some((index, i) => index !== timer[i])) timer = next
     }
-    function checkItem(item: Item) {
+    function checkItem(item: Item, indexes: number[]) {
         if (item?.type !== "timer") return
 
         $activeTimers.forEach((a, i) => {
-            if (a.showId === showId && a.slideId === layoutSlide.id && a.id === item.timer?.id) timer.push(i)
+            if (a.showId === showId && a.slideId === layoutSlide.id && a.id === item.timer?.id) indexes.push(i)
         })
     }
 
