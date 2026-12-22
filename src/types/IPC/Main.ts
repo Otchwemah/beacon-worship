@@ -19,6 +19,7 @@ import type { ServerData } from "../Socket"
 import type { StageLayouts } from "../Stage"
 import type { Event } from "./../Calendar"
 import type { History } from "./../History"
+import type { DesignDoc } from "./../Design"
 import type { SaveData, SaveListSyncedSettings } from "./../Save"
 
 export const MAIN = "MAIN"
@@ -143,6 +144,11 @@ export enum Main {
     READ_FOLDER = "READ_FOLDER",
     READ_FILE = "READ_FILE",
     OPEN_FOLDER = "OPEN_FOLDER",
+    // Beacon Worship: Design (in-app Canva-like editor) persistence
+    DESIGN_LIST = "DESIGN_LIST",
+    DESIGN_SAVE = "DESIGN_SAVE",
+    DESIGN_DELETE = "DESIGN_DELETE",
+    DESIGN_EXPORT_IMAGE = "DESIGN_EXPORT_IMAGE",
     OPEN_FILE = "OPEN_FILE",
     // SYNC
     CAN_SYNC = "CAN_SYNC",
@@ -263,6 +269,9 @@ export interface MainSendPayloads {
     [Main.FILE_INFO]: string
     [Main.READ_FOLDER]: { path: string | string[]; depth?: number; generateThumbnails?: boolean; captureFolderContent?: boolean }
     [Main.READ_FILE]: { path: string }
+    [Main.DESIGN_SAVE]: DesignDoc
+    [Main.DESIGN_DELETE]: { id: string }
+    [Main.DESIGN_EXPORT_IMAGE]: { name: string; base64: string; format: "png" | "jpg"; openFolder?: boolean }
     [Main.OPEN_FOLDER]: { channel: string; title?: string; path?: string }
     [Main.OPEN_FILE]: { id: string; channel: string; title?: string; filter: any; multiple: boolean; read?: boolean }
     // SYNC
@@ -384,6 +393,10 @@ export interface MainReturnPayloads {
     [Main.FILE_INFO]: { path: string; stat: Stats; extension: string; folder: boolean } | null
     [Main.READ_FOLDER]: Promise<{ [key: string]: FileFolder }>
     [Main.READ_FILE]: { content: string }
+    [Main.DESIGN_LIST]: DesignDoc[]
+    [Main.DESIGN_SAVE]: { id: string; path: string }
+    [Main.DESIGN_DELETE]: boolean
+    [Main.DESIGN_EXPORT_IMAGE]: { path: string } | null
     // SYNC
     [Main.CAN_SYNC]: Promise<boolean>
     [Main.GET_TEAMS]: Promise<{ id: string; churchId: string; name: string }[]>

@@ -20,6 +20,7 @@ import { canSync, getSyncTeams, hasTeamData, markAsNewSync, restoreCloudBackup, 
 import { ChurchAppsChat } from "../contentProviders/churchApps/ChurchAppsChat"
 import { ContentProviderRegistry } from "../contentProviders/ContentProviderRegistry"
 import { deleteBackup, getBackups, restoreFiles } from "../data/backup"
+import { deleteDesign, exportDesignImage, listDesigns, saveDesign } from "../data/designs"
 import { getLocalIPs } from "../data/bonjour"
 import { checkIfMediaDownloaded, downloadLessonsMedia, downloadMedia } from "../data/downloadMedia"
 import { convertPowerpointFile, importShow } from "../data/import"
@@ -180,6 +181,10 @@ export const mainResponses: MainResponses = {
     [Main.FILE_INFO]: (data) => getFileInfo(data),
     [Main.READ_FOLDER]: (data) => readFolderContent(data),
     [Main.READ_FILE]: (data) => ({ content: readFile(data.path) }),
+    [Main.DESIGN_LIST]: () => listDesigns(),
+    [Main.DESIGN_SAVE]: (data) => saveDesign(data),
+    [Main.DESIGN_DELETE]: (data) => deleteDesign(data),
+    [Main.DESIGN_EXPORT_IMAGE]: (data) => exportDesignImage(data),
     [Main.OPEN_FOLDER]: (data) => selectFolder(data),
     [Main.OPEN_FILE]: (data) => selectFiles(data),
     // SYNC

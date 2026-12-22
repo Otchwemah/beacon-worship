@@ -347,6 +347,7 @@ export const dataFolderNames = {
     planningcenter: "Planning Center",
     recordings: "Recordings",
     audio: "Audio",
+    designs: "Designs",
     userData: "Config",
     cloud: "Cloud"
 }
