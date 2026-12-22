@@ -333,7 +333,22 @@
         "audio_files_hint": "Click \"Add folder\" to browse audio on your computer.",
         "favourites": "No favourites yet",
         "interactions": "No interactions yet",
-        "interactions_hint": "Create one to let your audience join from their phones."
+        "interactions_hint": "Create one to let your audience join from their phones.",
+        "designs": "No designs yet",
+        "designs_hint": "Start from a premium template below, or create a blank design.",
+        "design_search": "No designs or templates match your search"
+    },
+    "design": {
+        "new_design": "New design",
+        "my_designs": "My designs",
+        "templates": "Templates",
+        "edit": "Edit",
+        "export": "Export",
+        "add_show": "Add to show",
+        "go_live": "Go live",
+        "duplicate": "Duplicate",
+        "delete": "Delete",
+        "confirm_delete": "Click again to delete"
     },
     "remote": {
         "projects": "Projects",
@@ -658,7 +673,6 @@
         "lyrics_undefined": "Could not find any lyrics!",
         "lyrics_copied": "Lyrics copied from ",
         "one_output": "You have to have at least one active output!",
-        "canva_exporting": "Exporting Canva presentation. This can take some time...",
         "no_songswords_easyworship": "Missing SongsWords.db file.",
         "delete_shows_empty": "No shows to delete.",
         "reached_end": "Reached the end!",

@@ -74,7 +74,7 @@
 {#if subTab === "inputs" || $activeRecording}
     <LiveInfo {optionsOpen} />
 {:else if subTab === "online"}
-    <PlayerInfo {optionsOpen} />
+    <PlayerInfo />
 {:else}
     <div class="scroll">
         {#if optionsOpen}

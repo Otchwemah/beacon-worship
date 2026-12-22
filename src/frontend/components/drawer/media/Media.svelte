@@ -26,9 +26,8 @@
     import Screens from "../live/Screens.svelte"
     import Windows from "../live/Windows.svelte"
     import PlayerVideos from "../player/PlayerVideos.svelte"
-    import CLogo from "./CLogo.svelte"
-    import Canva from "./Canva.svelte"
     import ContentLibraryBrowser from "./ContentLibraryBrowser.svelte"
+    import Design from "./Design.svelte"
     import Folder from "./Folder.svelte"
     import Media from "./MediaCard.svelte"
     import MediaGrid from "./MediaGrid.svelte"
@@ -553,13 +552,9 @@
             <Icon style={onlineTab === "unsplash" ? "fill: #bbbbbb" : ""} size={1.2} id="unsplash" white />
             <p>Unsplash</p>
         </MaterialButton>
-        <MaterialButton style="flex: 1;" isActive={onlineTab === "canva"} on:click={() => setSubSubTab("canva")}>
-            {#if onlineTab === "canva"}
-                <CLogo />
-            {:else}
-                <Icon size={1.2} id="canva" white />
-            {/if}
-            <p>Canva</p>
+        <MaterialButton style="flex: 1;" isActive={onlineTab === "design"} on:click={() => setSubSubTab("design")}>
+            <Icon size={1.2} id="design" white />
+            <p>Design</p>
         </MaterialButton>
     </div>
 {/if}
@@ -574,8 +569,8 @@
             <div class="gridgap context #player">
                 <PlayerVideos active={onlineTab} {searchValue} />
             </div>
-        {:else if active === "online" && onlineTab === "canva"}
-            <Canva {searchValue} />
+        {:else if active === "online" && onlineTab === "design"}
+            <Design {searchValue} />
         {:else if active === "inputs"}
             <div class="gridgap">
                 {#if inputsTab === "cameras"}
@@ -671,7 +666,7 @@
                 {#if !$labelsDisabled}<T id="settings.add" />{/if}
             </MaterialButton>
         </FloatingInputs>
-    {:else if onlineTab !== "canva" || $providerConnections.canva}
+    {:else if onlineTab !== "design"}
         <FloatingInputs>
             {#if onlineTab === "pixabay"}
                 <MaterialButton title="media.image" on:click={() => setView("image")}>
