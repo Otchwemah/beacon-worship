@@ -711,12 +711,27 @@ export function isJesusSaying(bookId: string | number | null | undefined, chapte
 }
 
 /**
+ * Leading narration that introduces Jesus' own words: "And Jesus replied, ...",
+ * "Jesus saith unto him, ...", "He answered and said unto them, ...".
+ * Matched case-insensitively at the verse start so the narration can stay
+ * black while only the quote itself is marked red.
+ */
+const LEAD_NARRATION = /^(?:\s*(?:And|Then|Now|But)\s+)?(?:Jesus|He)\s+(?:saith|said|say|says|saying|replied|reply|replies|answered|answer|spake|spoke|speak|speaks|speaking|declared|taught|teach|told|tell)(?:\s+and\s+(?:said|answered|saith|spake|spoke|replied|declared|saying|told))?\s*(?:unto\s+|to\s+)?(?:him(?:self)?|her|them|thee|us|me|man|woman|boy|girl|Jews|Pharisees|Sadducees|Scribes|disciples|multitude|people|crowd)?\s*[,:]?\s*/i
+
+/**
  * Wrap a verse in the custom `!{...}!` red-letter format when the verse is a
  * saying of Jesus and the text does not already carry red-letter markers
  * (versions with their own marks win, so nothing is double-wrapped).
+ *
+ * Leading narration ("And Jesus replied") is kept black — only the quote is
+ * wrapped — so mixed verses read like a red-letter print edition.
  */
 export function markJesusFallback(text: string, bookId: string | number | null | undefined, chapter: number | string, verse: number | string): string {
     if (!text || text.includes("!{")) return text
     if (!isJesusSaying(bookId, chapter, verse)) return text
+
+    const narration = text.match(LEAD_NARRATION)?.[0]
+    if (narration && narration.length < text.length) return `${narration}!{${text.slice(narration.length)}}!`
+
     return `!{${text}}!`
 }

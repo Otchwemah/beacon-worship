@@ -2,7 +2,7 @@
     import { uid } from "uid"
     import { DESIGN_DEFAULT_FONT, type DesignBackground, type DesignElement } from "../../../types/Design"
     import { hitHandle, hitTest, resizeElement, rotatePoint, type ResizeHandle } from "../../design/geometry"
-    import { clearSelection, designDoc, designSelection, designTool, designZoom, mutateDesign, recordUndo, selectOnly, toggleSelect } from "../../design/store"
+    import { clearSelection, designDoc, designSelection, designTool, designZoom, designZoomEffective, mutateDesign, recordUndo, selectOnly, toggleSelect } from "../../design/store"
     import { getReadableTextColor } from "../helpers/color"
 
     type Frame = { x: number; y: number; w: number; h: number; rotation: number; opacity: number }

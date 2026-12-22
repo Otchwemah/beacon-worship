@@ -132,6 +132,19 @@ describe("markJesusFallback", () => {
     it("ignores empty text", () => {
         expect(markJesusFallback("", "43", 3, 16)).toBe("")
     })
+
+    it("keeps leading narration black and only reds the quote (John 14:6)", () => {
+        expect(markJesusFallback("And Jesus replied I am the way the truth and the life", "43", 14, 6)).toBe("And Jesus replied !{I am the way the truth and the life}!")
+        expect(markJesusFallback("Jesus saith unto him, I am the way, the truth, and the life", "43", 14, 6)).toBe("Jesus saith unto him, !{I am the way, the truth, and the life}!")
+    })
+
+    it("strips 'He answered and said' style narration", () => {
+        expect(markJesusFallback("He answered and said unto them, Verily I say unto you", "40", 16, 2)).toBe("He answered and said unto them, !{Verily I say unto you}!")
+    })
+
+    it("still wraps the whole verse when there is no lead narration", () => {
+        expect(markJesusFallback("For God so loved the world", "43", 3, 16)).toBe("!{For God so loved the world}!")
+    })
 })
 
 describe("formatBibleText marker handling", () => {
