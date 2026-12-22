@@ -1,5 +1,6 @@
 <script lang="ts">
     import { onMount } from "svelte"
+    import { send } from "../../util/socket"
     import Resizeable from "./layout/drawer/Resizeable.svelte"
     import TabletCenter from "./layout/TabletCenter.svelte"
     import TabletDrawer from "./layout/TabletDrawer.svelte"
@@ -15,7 +16,20 @@
         // don't crowd narrow tablets with the project column by default
         if (window.innerWidth < 1280) showProjects = false
     })
+
+    // Same keyboard shortcuts as the desktop app
+    function keydown(e: KeyboardEvent) {
+        if ((e.target as HTMLElement | null)?.closest?.("textarea, input, select, [contenteditable]")) return
+
+        if (e.key === " " || e.key.startsWith("Arrow") || e.key.startsWith("Page")) e.preventDefault()
+
+        if (e.key === " " || e.key === "ArrowRight" || e.key === "PageDown") send("API:next_slide")
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") send("API:previous_slide")
+        else if (e.key === "Escape") send("API:clear_all")
+    }
 </script>
+
+<svelte:window on:keydown={keydown} />
 
 <div class="column">
     <TabletTop {showProjects} {isFullscreen} on:toggleProjects={() => (showProjects = !showProjects)} on:toggleFullscreen={() => (isFullscreen = !isFullscreen)} />

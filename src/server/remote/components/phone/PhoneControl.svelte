@@ -26,7 +26,7 @@
 
     $: onAir = !!$outShow && $outSlide !== null && !$isCleared.all
     $: outIndex = $outSlide ?? -1
-    $: totalOut = $outShow ? GetLayout($outShow, $outLayout).length : 0
+    $: totalOut = $outShow ? GetLayout($outShow, $outLayout || $outShow.settings?.activeLayout || "default").length : 0
 
     $: nextIndex = onAir && $outSlide !== null ? $outSlide + 1 : -1
     $: nextLayoutSlide = $outShow && nextIndex >= 0 ? GetLayout($outShow, $outLayout)[nextIndex] : null
@@ -86,7 +86,7 @@
 
     // ---- keyboard (desktop preview / keyboard-connected tablets) -----------
     function keydown(e: KeyboardEvent) {
-        if ((e.target as HTMLElement)?.closest("textarea, input, select, [contenteditable]")) return
+        if ((e.target as HTMLElement | null)?.closest?.("textarea, input, select, [contenteditable]")) return
         if (sheet && e.key !== "Escape") return
 
         if (e.key === " " || e.key.startsWith("Arrow") || e.key.startsWith("Page")) e.preventDefault()
