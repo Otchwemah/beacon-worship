@@ -8,6 +8,10 @@
     import TabletDrawerContent from "./drawer/TabletDrawerContent.svelte"
     import TabletDrawerNavigation from "./drawer/TabletDrawerNavigation.svelte"
 
+    // Beacon Worship — tablet drawer, docked as a band across the BOTTOM of the screen
+    // (mirrors the desktop app: tabs + search on the drawer's top edge, categories column
+    // left of the content grid).
+
     const DRAWER_TABS = ["shows", "hymns", "media", "audio", "overlays", "templates", "scripture", "functions"] as const
 
     const dispatch = createEventDispatcher()
@@ -27,23 +31,24 @@
 </script>
 
 <div class="drawer">
-    <div class="tabs-row">
-        {#each DRAWER_TABS as tabId}
-            <MaterialButton id={tabId} style="border-radius: 8px; padding: 0.35em 0.7em; flex: none;" isActive={$activeDrawerTab === tabId} on:click={() => openDrawerTab(tabId)}>
-                <Icon id={tabId} size={1.25} white={$activeDrawerTab === tabId} />
-                <span>{translate(`tabs.${tabId}`, $dictionary) || tabId}</span>
-            </MaterialButton>
-        {/each}
-    </div>
-
-    <div class="search-row">
-        <Icon id="search" size={1.15} white />
-        <input bind:this={searchElem} class="search" type="text" placeholder={translate("main.search", $dictionary) || "Search…"} bind:value={searchValue} />
-        {#if searchValue.length}
-            <Button class="clear-btn" on:click={clearDrawerSearch}>
-                <Icon id="clear" size={1} white />
-            </Button>
-        {/if}
+    <div class="strip">
+        <div class="tabs-row">
+            {#each DRAWER_TABS as tabId}
+                <MaterialButton id={tabId} style="border-radius: 8px; padding: 0.35em 0.7em; flex: none;" isActive={$activeDrawerTab === tabId} on:click={() => openDrawerTab(tabId)}>
+                    <Icon id={tabId} size={1.25} white={$activeDrawerTab === tabId} />
+                    <span>{translate(`tabs.${tabId}`, $dictionary) || tabId}</span>
+                </MaterialButton>
+            {/each}
+        </div>
+        <div class="search-row">
+            <Icon id="search" size={1.15} white />
+            <input bind:this={searchElem} class="search" type="text" placeholder={translate("main.search", $dictionary) || "Search…"} bind:value={searchValue} />
+            {#if searchValue.length}
+                <Button class="clear-btn" on:click={clearDrawerSearch}>
+                    <Icon id="clear" size={1} white />
+                </Button>
+            {/if}
+        </div>
     </div>
 
     <div class="content">
@@ -66,16 +71,26 @@
         width: 100%;
         overflow: hidden;
         background: var(--primary);
-        border-right: 1px solid var(--beacon-line);
+    }
+
+    /* Drawer top edge — tabs left, search right (desktop .top equivalent) */
+    .strip {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 8px;
+        flex: none;
+        border-bottom: 1px solid var(--beacon-line);
+        background: var(--primary);
     }
 
     .tabs-row {
+        flex: 1;
+        min-width: 0;
         display: flex;
         gap: 4px;
-        padding: 8px 8px 4px;
         overflow-x: auto;
         overflow-y: hidden;
-        flex: none;
         scrollbar-width: none;
     }
 
@@ -92,13 +107,13 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        margin: 6px 8px 8px;
         padding: 0 10px;
         height: 32px;
+        width: 210px;
+        flex: none;
         border-radius: 8px;
         background: var(--focus);
         border: 1px solid var(--beacon-line);
-        flex: none;
     }
 
     .search {
@@ -123,27 +138,29 @@
         opacity: 0.7;
     }
 
+    /* Categories column | content grid — same split as the desktop drawer */
     .content {
         flex: 1;
         min-height: 0;
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
         overflow: hidden;
         background: var(--primary-darker);
-        border-top: 1px solid var(--beacon-line);
     }
 
     .nav-pane {
-        max-height: 34%;
-        min-height: 96px;
-        overflow-y: auto;
+        width: 240px;
         flex: none;
-        border-bottom: 1px solid var(--beacon-line);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border-right: 1px solid var(--beacon-line);
         background: var(--primary);
     }
 
     .main-pane {
         flex: 1;
+        min-width: 0;
         min-height: 0;
         display: flex;
         flex-direction: column;
