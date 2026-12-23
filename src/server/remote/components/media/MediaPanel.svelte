@@ -23,7 +23,7 @@
     const PAGE = 60
     let lastPath = ""
 
-    $: folderList = Object.entries(mediaFoldersData || {})
+    $: folderList = Object.entries($mediaFoldersData || {})
         .map(([id, f]: any) => ({ id, name: f?.name || "Media", path: f?.path || "" }))
         .filter((f) => f.path)
         .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }))
@@ -49,7 +49,11 @@
         send("MEDIA_LIST", { path: current.path })
     }
 
-    $: entries = $mediaListData?.path === current?.path ? $mediaListData.entries || [] : null
+    // Guard both sides: when current is null (no folder selected yet) and no reply has
+    // arrived, `undefined === undefined` used to evaluate `$mediaListData.entries` on
+    // null — that throw during init half-killed the component and starved Svelte's
+    // flush loop, freezing every panel until a page refresh.
+    $: entries = current && $mediaListData && $mediaListData.path === current.path ? $mediaListData.entries || [] : null
 
     $: rootPath = current?.path || ""
     $: rootEntry = entries && rootPath ? entries.find((e: any) => e.path === rootPath) : null
@@ -311,6 +315,9 @@
     .frame {
         position: relative;
         aspect-ratio: 16 / 10;
+        /* hard floor: never let flex/grid shrink the tile (keeps glyphs visible) */
+        min-height: 58px;
+        flex: none;
         background: #0b0c10;
         display: flex;
         align-items: center;

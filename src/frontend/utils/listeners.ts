@@ -69,7 +69,7 @@ import { hasNewerUpdate } from "./common"
 import { driveConnect } from "./drive"
 import { convertBackgrounds, getFilteredAudioChannels } from "./remoteTalk"
 import { send } from "./request"
-import { arrayToObject, eachConnection, filterObjectArray, sendData, timedout } from "./sendData"
+import { arrayToObject, eachConnection, filterObjectArray, sendData, setConnectedState, timedout } from "./sendData"
 
 export function storeSubscriber() {
     shows.subscribe(async (data) => {
@@ -452,6 +452,17 @@ export function storeSubscriber() {
             a[customId] = updateCachedShow(data.id, show)
             return a
         })
+
+        // Beacon Worship — the tablet/phone show panel follows the desktop: mark every
+        // remote connection as viewing this show (so later showsCache edits keep
+        // flowing to it) and push the full show right away.
+        if (show) {
+            const showId = data.id
+            eachConnection(REMOTE, "SHOW", async (connection) => {
+                setConnectedState("REMOTE", connection.id, "active", showId)
+                return await convertBackgrounds({ ...(get(showsCache)[showId] || show), id: showId })
+            })
+        }
     })
 
     groups.subscribe(() => {

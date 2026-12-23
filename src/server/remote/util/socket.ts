@@ -31,7 +31,7 @@ export function initSocket() {
         }
 
         if (!_get("isConnected")) {
-            const UNCONNECTED_ALLOWED_KEYS = ["PASSWORD", "ERROR", "ACCESS", "LANGUAGE", "THEME_COLORS"]
+            const UNCONNECTED_ALLOWED_KEYS = ["PASSWORD", "ERROR", "ACCESS", "LANGUAGE", "THEME_COLORS", "SHOWS", "HYMN", "MEDIA_FOLDERS"]
             if (!UNCONNECTED_ALLOWED_KEYS.includes(key)) return
         }
 

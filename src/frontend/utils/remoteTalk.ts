@@ -320,7 +320,10 @@ export const receiveREMOTE: any = {
         const id = String(msg?.data?.id || "")
         if (!id) return
         try {
-            await presentDeck(id)
+            const result = await presentDeck(id)
+            // Also OPEN the hymn so the desktop and the tablet's show panel both
+            // mirror it (activeShow sync pushes it to every remote).
+            if (result !== "unavailable") openShow(id)
         } catch (err) {
             console.error("PRESENT_HYMN", err)
         }
@@ -405,10 +408,25 @@ export async function initializeRemote(id: string) {
         out.show = await convertBackgrounds(get(showsCache)[oldOutSlide] || {})
         out.show.id = oldOutSlide
 
-        // Send slide thumbnails asynchronously
+        // Send slide thumbnails asynchronously — but only seed the tablet's show panel
+        // from the live output when the desktop has no show open; otherwise the
+        // open-show sync below is the source of truth.
+        if (!get(activeShow)?.id) {
+            setTimeout(async () => {
+                window.api.send(REMOTE, await receiveREMOTE.SHOW({ channel: "SHOW", id, data: oldOutSlide }))
+            })
+        }
+    }
+
+    // Beacon Worship — sync the desktop's currently open show to this remote, so the
+    // tablet's show panel mirrors the main app from the moment it connects.
+    const openShowId = get(activeShow)?.id || ""
+    if (openShowId && get(showsCache)[openShowId]) {
+        setConnectedState("REMOTE", id, "active", openShowId)
+        const openShowData = { ...get(showsCache)[openShowId], id: openShowId }
         setTimeout(async () => {
-            window.api.send(REMOTE, await receiveREMOTE.SHOW({ channel: "SHOW", id, data: oldOutSlide }))
-        })
+            window.api.send(REMOTE, { id, channel: "SHOW", data: await convertBackgrounds(openShowData) })
+        }, 50)
     }
 
     // Send targeted initial state to this connection

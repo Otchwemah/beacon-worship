@@ -309,6 +309,9 @@
     .thumb {
         position: relative;
         aspect-ratio: 16 / 10;
+        /* hard floor: flex/grid can never collapse the tile (keeps hymn numbers visible) */
+        min-height: 64px;
+        flex: none;
         background: #0b0c10;
         display: flex;
         align-items: center;
@@ -324,7 +327,7 @@
     .num {
         font-size: 30px;
         font-weight: 700;
-        color: #454b5a;
+        color: #6b7385;
     }
 
     .live-badge {
