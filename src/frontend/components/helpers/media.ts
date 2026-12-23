@@ -109,7 +109,23 @@ export async function getThumbnail(data: API_media) {
     if (!located?.path) return ""
     path = located.path
 
-    if (videoExtensions.includes(getExtension(path))) {
+    const ext = getExtension(path)
+
+    // Prefer the small generated thumbnail (media-cache, 250px) for local images & videos.
+    // Full-size image data URLs are megabytes each — a remote grid requesting 60 at once
+    // saturated the client's main thread and froze the whole UI (Beacon Control tablets).
+    if (isLocalFile(path) && (imageExtensions.includes(ext) || videoExtensions.includes(ext))) {
+        const thumbPath = await loadThumbnail(path, mediaSize.drawerSize)
+        if (thumbPath && (await checkThatMediaExists(thumbPath))) {
+            const small = await toDataURL(encodeFilePath(thumbPath))
+            if (small) return small
+        }
+        // Never fall back to the full-size file for images — that is the freeze.
+        // An empty result just means the tile shows its extension label.
+        if (imageExtensions.includes(ext)) return ""
+    }
+
+    if (videoExtensions.includes(ext)) {
         path = getThumbnailPath(path, mediaSize.drawerSize)
     }
 

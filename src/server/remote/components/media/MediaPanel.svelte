@@ -58,10 +58,13 @@
     $: shownItems = items.slice(0, limit)
 
     // Thumbnails for the mounted slice only, once each (Set = no re-request storms).
+    // Only image/video tiles ask — audio shows a note glyph, other types show their
+    // extension label (requesting those used to push full files down the socket).
     const thumbRequested = new Set<string>()
     $: if (entries && shownItems) {
         shownItems.forEach((item: any) => {
-            if (!item?.isFolder && typeFromPath(item.path) !== "audio" && !$mediaCache?.[item.path] && !thumbRequested.has(item.path)) {
+            const type = typeFromPath(item.path)
+            if (!item?.isFolder && (type === "image" || type === "video") && !$mediaCache?.[item.path] && !thumbRequested.has(item.path)) {
                 thumbRequested.add(item.path)
                 send("API:get_thumbnail", { path: item.path })
             }
